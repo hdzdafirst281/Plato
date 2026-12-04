@@ -866,7 +866,8 @@ class _FloatingPillBottomBar extends StatelessWidget {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: _FloatingPillNavItem(
+                                      child: MainTabNavigationItem(
+                                        label: t.workout.title_main,
                                         index: 0,
                                         animVal: animVal,
                                         unselectedIcon: Symbols.exercise,
@@ -877,7 +878,8 @@ class _FloatingPillBottomBar extends StatelessWidget {
                                       ),
                                     ),
                                     Expanded(
-                                      child: _FloatingPillNavItem(
+                                      child: MainTabNavigationItem(
+                                        label: t.nutrition.title_main,
                                         index: 1,
                                         animVal: animVal,
                                         unselectedIcon: Symbols.nutrition,
@@ -888,7 +890,8 @@ class _FloatingPillBottomBar extends StatelessWidget {
                                       ),
                                     ),
                                     Expanded(
-                                      child: _FloatingPillNavItem(
+                                      child: MainTabNavigationItem(
+                                        label: t.gamification.title_main,
                                         index: 2,
                                         animVal: animVal,
                                         unselectedIcon: Symbols.leaderboard,
@@ -899,7 +902,8 @@ class _FloatingPillBottomBar extends StatelessWidget {
                                       ),
                                     ),
                                     Expanded(
-                                      child: _FloatingPillNavItem(
+                                      child: MainTabNavigationItem(
+                                        label: t.profile.title_main,
                                         index: 3,
                                         animVal: animVal,
                                         unselectedIcon: Symbols.person,
@@ -929,7 +933,8 @@ class _FloatingPillBottomBar extends StatelessWidget {
   }
 }
 
-class _FloatingPillNavItem extends StatelessWidget {
+class MainTabNavigationItem extends StatelessWidget {
+  final String label;
   final int index;
   final double animVal;
   final IconData unselectedIcon;
@@ -939,7 +944,9 @@ class _FloatingPillNavItem extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? customAvatar;
 
-  const _FloatingPillNavItem({
+  const MainTabNavigationItem({
+    super.key,
+    required this.label,
     required this.index,
     required this.animVal,
     required this.unselectedIcon,
@@ -960,46 +967,61 @@ class _FloatingPillNavItem extends StatelessWidget {
         Color.lerp(inactiveIconColor, activeIconColor, activeProgress) ??
         inactiveIconColor;
 
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        height: 48,
-        width: 64,
-        alignment: Alignment.center,
-        child: customAvatar != null
-            ? AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                width: isSelected ? 30 : 26,
-                height: isSelected ? 30 : 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color:
-                        Color.lerp(
-                          Colors.transparent,
-                          activeIconColor,
-                          activeProgress,
-                        ) ??
-                        Colors.transparent,
-                    width: 1.5,
+    return Semantics(
+      label: label,
+      button: true,
+      selected: isSelected,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Container(
+            height: 48,
+            width: 64,
+            alignment: Alignment.center,
+            child: customAvatar != null
+                ? AnimatedContainer(
+                    duration: GymMotion.reduceMotion(context)
+                        ? Duration.zero
+                        : GymMotion.quick,
+                    curve: GymMotion.stateCurve,
+                    width: isSelected ? 30 : 26,
+                    height: isSelected ? 30 : 26,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color:
+                            Color.lerp(
+                              Colors.transparent,
+                              activeIconColor,
+                              activeProgress,
+                            ) ??
+                            Colors.transparent,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: ExcludeSemantics(
+                      child: ClipOval(child: customAvatar),
+                    ),
+                  )
+                : Transform.scale(
+                    scale: GymMotion.reduceMotion(context)
+                        ? 1
+                        : 1.0 + 0.06 * activeProgress,
+                    child: Icon(
+                      isSelected ? selectedIcon : unselectedIcon,
+                      color: iconColor,
+                      size: 26,
+                      fill: activeProgress >= 0.5 ? 1.0 : 0.0,
+                    ),
                   ),
-                ),
-                child: ClipOval(child: customAvatar),
-              )
-            : Transform.scale(
-                scale: 1.0 + 0.06 * activeProgress,
-                child: Icon(
-                  isSelected ? selectedIcon : unselectedIcon,
-                  color: iconColor,
-                  size: 26,
-                  fill: activeProgress >= 0.5 ? 1.0 : 0.0,
-                ),
-              ),
+          ),
+        ),
       ),
     );
   }

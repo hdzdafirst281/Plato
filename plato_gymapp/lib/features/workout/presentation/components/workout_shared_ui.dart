@@ -1003,141 +1003,182 @@ class GymTimerHelper {
           ).smallerOrEqualTo('MOBILE');
 
           Widget content = SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24.0,
-                    vertical: 16.0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: Text(
-                          t.common.cancel,
-                          style: TextStyle(color: colorScheme.onSurfaceVariant),
-                        ),
-                      ),
-                      Text(
-                        t.workout.title_select_time,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: currentError != null
-                            ? null
-                            : () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                onSave(initialTimer.inSeconds);
-                                Navigator.pop(ctx);
-                              },
-                        child: Text(
-                          t.common.save,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: currentError != null
-                                ? colorScheme.onSurfaceVariant.withValues(
-                                    alpha: 0.5,
-                                  )
-                                : colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Divider(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.2),
-                  height: 1,
-                ),
-                if (showRedError)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16.0, bottom: 4.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+            child:
+                Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Symbols.error_outline,
-                          color: colorScheme.error,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          currentError,
-                          style: TextStyle(
-                            color: colorScheme.error,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24.0,
+                            vertical: 16.0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text(
+                                  t.common.cancel,
+                                  style: TextStyle(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                t.workout.title_select_time,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: currentError != null
+                                    ? null
+                                    : () {
+                                        FocusManager.instance.primaryFocus
+                                            ?.unfocus();
+                                        onSave(initialTimer.inSeconds);
+                                        Navigator.pop(ctx);
+                                      },
+                                child: Text(
+                                  t.common.save,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: currentError != null
+                                        ? colorScheme.onSurfaceVariant
+                                              .withValues(alpha: 0.5)
+                                        : colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ).animate().fade().slideY(begin: -0.2, end: 0),
-                  ),
-                Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24.0),
-                      child: SizedBox(
-                        height: 150, // Strict height to avoid excessive padding
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (!isWarmupEx)
-                              buildPickerColumn(
-                                'h',
-                                24,
-                                initialTimer.inHours,
-                                (val) => setModalState(() {
-                                  hasInteracted = true;
-                                  initialTimer = Duration(
-                                    hours: val,
-                                    minutes: initialTimer.inMinutes % 60,
-                                    seconds: initialTimer.inSeconds % 60,
-                                  );
-                                }),
-                                (val) => '$val', // Removes leading zero
-                              ),
-                            buildPickerColumn(
-                              'm',
-                              60,
-                              initialTimer.inMinutes % 60,
-                              (val) => setModalState(() {
-                                hasInteracted = true;
-                                initialTimer = Duration(
-                                  hours: !isWarmupEx ? initialTimer.inHours : 0,
-                                  minutes: val,
-                                  seconds: initialTimer.inSeconds % 60,
-                                );
-                              }),
-                              (val) => val.toString().padLeft(2, '0'),
-                            ),
-                            buildPickerColumn(
-                              's',
-                              60,
-                              initialTimer.inSeconds % 60,
-                              (val) => setModalState(() {
-                                hasInteracted = true;
-                                initialTimer = Duration(
-                                  hours: !isWarmupEx ? initialTimer.inHours : 0,
-                                  minutes: initialTimer.inMinutes % 60,
-                                  seconds: val,
-                                );
-                              }),
-                              (val) => val.toString().padLeft(2, '0'),
-                            ),
-                          ],
+                        Divider(
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.2,
+                          ),
+                          height: 1,
                         ),
-                      ),
+                        if (showRedError)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 16.0,
+                              bottom: 4.0,
+                            ),
+                            child:
+                                Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Symbols.error_outline,
+                                          color: colorScheme.error,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          currentError,
+                                          style: TextStyle(
+                                            color: colorScheme.error,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                    .animate(
+                                      autoPlay: !GymMotion.reduceMotion(
+                                        context,
+                                      ),
+                                      value: GymMotion.reduceMotion(context)
+                                          ? 1
+                                          : null,
+                                    )
+                                    .fade()
+                                    .slideY(begin: -0.2, end: 0),
+                          ),
+                        Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 24.0,
+                              ),
+                              child: SizedBox(
+                                height:
+                                    150, // Strict height to avoid excessive padding
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (!isWarmupEx)
+                                      buildPickerColumn(
+                                        'h',
+                                        24,
+                                        initialTimer.inHours,
+                                        (val) => setModalState(() {
+                                          hasInteracted = true;
+                                          initialTimer = Duration(
+                                            hours: val,
+                                            minutes:
+                                                initialTimer.inMinutes % 60,
+                                            seconds:
+                                                initialTimer.inSeconds % 60,
+                                          );
+                                        }),
+                                        (val) => '$val', // Removes leading zero
+                                      ),
+                                    buildPickerColumn(
+                                      'm',
+                                      60,
+                                      initialTimer.inMinutes % 60,
+                                      (val) => setModalState(() {
+                                        hasInteracted = true;
+                                        initialTimer = Duration(
+                                          hours: !isWarmupEx
+                                              ? initialTimer.inHours
+                                              : 0,
+                                          minutes: val,
+                                          seconds: initialTimer.inSeconds % 60,
+                                        );
+                                      }),
+                                      (val) => val.toString().padLeft(2, '0'),
+                                    ),
+                                    buildPickerColumn(
+                                      's',
+                                      60,
+                                      initialTimer.inSeconds % 60,
+                                      (val) => setModalState(() {
+                                        hasInteracted = true;
+                                        initialTimer = Duration(
+                                          hours: !isWarmupEx
+                                              ? initialTimer.inHours
+                                              : 0,
+                                          minutes: initialTimer.inMinutes % 60,
+                                          seconds: val,
+                                        );
+                                      }),
+                                      (val) => val.toString().padLeft(2, '0'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .animate(
+                              autoPlay: !GymMotion.reduceMotion(context),
+                              value: GymMotion.reduceMotion(context) ? 1 : null,
+                            )
+                            .fade(delay: 50.ms)
+                            .scaleXY(
+                              begin: 0.95,
+                              end: 1.0,
+                              curve: Curves.easeOutCubic,
+                            ),
+                        SizedBox(height: isMobile ? 48 : 16),
+                      ],
                     )
-                    .animate()
-                    .fade(delay: 50.ms)
-                    .scaleXY(begin: 0.95, end: 1.0, curve: Curves.easeOutCubic),
-                SizedBox(height: isMobile ? 48 : 16),
-              ],
-            ).animate().fade(duration: 250.ms),
+                    .animate(
+                      autoPlay: !GymMotion.reduceMotion(context),
+                      value: GymMotion.reduceMotion(context) ? 1 : null,
+                    )
+                    .fade(duration: 250.ms),
           );
 
           if (ResponsiveBreakpoints.of(ctx).equals('NARROW_MOBILE')) {
@@ -1378,26 +1419,32 @@ class _WorkoutSupersetBottomSheetState
 
             if (_warningMsg.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Symbols.error, color: colorScheme.error, size: 16),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        _warningMsg,
-                        style: TextStyle(
-                          color: colorScheme.error,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Symbols.error, color: colorScheme.error, size: 16),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            _warningMsg,
+                            style: TextStyle(
+                              color: colorScheme.error,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                        textAlign: TextAlign.center,
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ).animate().fade().slideY(begin: -0.2, end: 0),
+                  )
+                  .animate(
+                    autoPlay: !GymMotion.reduceMotion(context),
+                    value: GymMotion.reduceMotion(context) ? 1 : null,
+                  )
+                  .fade()
+                  .slideY(begin: -0.2, end: 0),
 
             Expanded(
               child: ListView.builder(
@@ -2409,7 +2456,10 @@ class ActiveExerciseCardState extends State<ActiveExerciseCard>
                       ],
                     ),
                   )
-                  .animate()
+                  .animate(
+                    autoPlay: !GymMotion.reduceMotion(context),
+                    value: GymMotion.reduceMotion(context) ? 1 : null,
+                  )
                   .fade(duration: 400.ms)
                   .scale(
                     begin: const Offset(0.8, 0.8),
@@ -2785,7 +2835,12 @@ class ActiveExerciseCardState extends State<ActiveExerciseCard>
                                           .reorderExercises(reordered);
                                     },
                                   )
-                                  .animate()
+                                  .animate(
+                                    autoPlay: !GymMotion.reduceMotion(context),
+                                    value: GymMotion.reduceMotion(context)
+                                        ? 1
+                                        : null,
+                                  )
                                   .fade(
                                     duration: 400.ms,
                                     curve: Curves.easeOutCubic,
@@ -2988,18 +3043,20 @@ class ActiveExerciseCardState extends State<ActiveExerciseCard>
                                 color: colorScheme.primary,
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                currentRest == 0
-                                    ? t.workout.lbl_rest_off
-                                    : t.workout.fmt_routine_create_rest_time(
-                                        arg1: GymTimerHelper.formatRestTime(
-                                          currentRest,
+                              Flexible(
+                                child: Text(
+                                  currentRest == 0
+                                      ? t.workout.lbl_rest_off
+                                      : t.workout.fmt_routine_create_rest_time(
+                                          arg1: GymTimerHelper.formatRestTime(
+                                            currentRest,
+                                          ),
                                         ),
-                                      ),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: colorScheme.primary,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.primary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -3127,7 +3184,10 @@ class ActiveExerciseCardState extends State<ActiveExerciseCard>
                             ),
                           ),
                         )
-                        .animate()
+                        .animate(
+                          autoPlay: !GymMotion.reduceMotion(context),
+                          value: GymMotion.reduceMotion(context) ? 1 : null,
+                        )
                         .fade(duration: 400.ms)
                         .slideX(begin: 0.1, end: 0),
                 ],
@@ -3406,748 +3466,910 @@ class ActiveExerciseCardState extends State<ActiveExerciseCard>
                 );
               }
 
-              Widget setCardNode = Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: GymSwipeToRevealAction(
-                        key: ValueKey('swipe_${setData.id}'),
-                        enabled: widget.workoutExercise.sets.length > 1,
-                        onDelete: () => widget.activeSessionCubit.removeSet(
-                          widget.workoutExercise.id,
-                          setData.id,
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: finalBgColor,
-                            borderRadius: BorderRadius.circular(16),
-                            border: finalBorder,
-                          ),
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: setRowHorizontalPadding,
-                                  vertical: 6,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    SizedBox(
-                                      width: 32,
-                                      child: Center(
-                                        child: Builder(
-                                          builder: (context) {
-                                            String setTypeLabel =
-                                                "${setIndex + 1}";
-                                            Color setTypeTextColor =
-                                                colorScheme.onSurfaceVariant;
-                                            Color setTypeBgColor =
-                                                Colors.transparent;
-
-                                            switch (setData.type) {
-                                              case SetType.WARMUP:
-                                                setTypeLabel = "W";
-                                                setTypeTextColor = Theme.of(
-                                                  context,
-                                                ).gymColors.warning;
-                                                setTypeBgColor =
-                                                    Theme.of(context)
-                                                        .gymColors
-                                                        .warning
-                                                        .withValues(alpha: 0.2);
-                                                break;
-                                              case SetType.DROPSET:
-                                                setTypeLabel = "D";
-                                                setTypeTextColor = Theme.of(
-                                                  context,
-                                                ).gymColors.accentPurple;
-                                                setTypeBgColor =
-                                                    Theme.of(context)
-                                                        .gymColors
-                                                        .accentPurple
-                                                        .withValues(alpha: 0.2);
-                                                break;
-                                              case SetType.FAILURE:
-                                                setTypeLabel = "F";
-                                                setTypeTextColor =
-                                                    colorScheme.error;
-                                                setTypeBgColor = colorScheme
-                                                    .error
-                                                    .withValues(alpha: 0.2);
-                                                break;
-                                              case SetType.NORMAL:
-                                              default:
-                                                setTypeLabel =
-                                                    "${setIndex + 1}";
-                                                setTypeTextColor = isCompleted
-                                                    ? Theme.of(
-                                                        context,
-                                                      ).gymColors.success
-                                                    : colorScheme
-                                                          .onSurfaceVariant;
-                                                break;
-                                            }
-
-                                            return Container(
+              Widget setCardNode =
+                  Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: GymSwipeToRevealAction(
+                                key: ValueKey('swipe_${setData.id}'),
+                                enabled: widget.workoutExercise.sets.length > 1,
+                                onDelete: () =>
+                                    widget.activeSessionCubit.removeSet(
+                                      widget.workoutExercise.id,
+                                      setData.id,
+                                    ),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: finalBgColor,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: finalBorder,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: setRowHorizontalPadding,
+                                          vertical: 6,
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            SizedBox(
                                               width: 32,
-                                              height: 32,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: isPR
-                                                    ? Theme.of(context)
-                                                          .gymColors
-                                                          .goldRank
-                                                          .withValues(
-                                                            alpha: 0.2,
-                                                          )
-                                                    : (isCompleted &&
-                                                          setData.type ==
-                                                              SetType.NORMAL)
-                                                    ? Theme.of(context)
-                                                          .gymColors
-                                                          .success
-                                                          .withValues(
-                                                            alpha: 0.15,
-                                                          )
-                                                    : (setTypeBgColor !=
-                                                              Colors.transparent
-                                                          ? setTypeBgColor
-                                                          : colorScheme
-                                                                .surface),
-                                                shape: BoxShape.circle,
+                                              child: Center(
+                                                child: Builder(
+                                                  builder: (context) {
+                                                    String setTypeLabel =
+                                                        "${setIndex + 1}";
+                                                    Color setTypeTextColor =
+                                                        colorScheme
+                                                            .onSurfaceVariant;
+                                                    Color setTypeBgColor =
+                                                        Colors.transparent;
+
+                                                    switch (setData.type) {
+                                                      case SetType.WARMUP:
+                                                        setTypeLabel = "W";
+                                                        setTypeTextColor =
+                                                            Theme.of(
+                                                              context,
+                                                            ).gymColors.warning;
+                                                        setTypeBgColor =
+                                                            Theme.of(context)
+                                                                .gymColors
+                                                                .warning
+                                                                .withValues(
+                                                                  alpha: 0.2,
+                                                                );
+                                                        break;
+                                                      case SetType.DROPSET:
+                                                        setTypeLabel = "D";
+                                                        setTypeTextColor =
+                                                            Theme.of(context)
+                                                                .gymColors
+                                                                .accentPurple;
+                                                        setTypeBgColor =
+                                                            Theme.of(context)
+                                                                .gymColors
+                                                                .accentPurple
+                                                                .withValues(
+                                                                  alpha: 0.2,
+                                                                );
+                                                        break;
+                                                      case SetType.FAILURE:
+                                                        setTypeLabel = "F";
+                                                        setTypeTextColor =
+                                                            colorScheme.error;
+                                                        setTypeBgColor =
+                                                            colorScheme.error
+                                                                .withValues(
+                                                                  alpha: 0.2,
+                                                                );
+                                                        break;
+                                                      case SetType.NORMAL:
+                                                      default:
+                                                        setTypeLabel =
+                                                            "${setIndex + 1}";
+                                                        setTypeTextColor =
+                                                            isCompleted
+                                                            ? Theme.of(context)
+                                                                  .gymColors
+                                                                  .success
+                                                            : colorScheme
+                                                                  .onSurfaceVariant;
+                                                        break;
+                                                    }
+
+                                                    return Container(
+                                                      width: 32,
+                                                      height: 32,
+                                                      alignment:
+                                                          Alignment.center,
+                                                      decoration: BoxDecoration(
+                                                        color: isPR
+                                                            ? Theme.of(context)
+                                                                  .gymColors
+                                                                  .goldRank
+                                                                  .withValues(
+                                                                    alpha: 0.2,
+                                                                  )
+                                                            : (isCompleted &&
+                                                                  setData.type ==
+                                                                      SetType
+                                                                          .NORMAL)
+                                                            ? Theme.of(context)
+                                                                  .gymColors
+                                                                  .success
+                                                                  .withValues(
+                                                                    alpha: 0.15,
+                                                                  )
+                                                            : (setTypeBgColor !=
+                                                                      Colors
+                                                                          .transparent
+                                                                  ? setTypeBgColor
+                                                                  : colorScheme
+                                                                        .surface),
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      child: isPR
+                                                          ? Material(
+                                                              color: Colors
+                                                                  .transparent,
+                                                              shape:
+                                                                  const CircleBorder(),
+                                                              child: InkWell(
+                                                                customBorder:
+                                                                    const CircleBorder(),
+                                                                onTap: () {
+                                                                  final prDialogMsgs =
+                                                                      _generatePRMessages(
+                                                                        setData,
+                                                                        achievedPRMetrics,
+                                                                        exType,
+                                                                      );
+                                                                  _showPRDialog(
+                                                                    context,
+                                                                    prDialogMsgs,
+                                                                  );
+                                                                },
+                                                                child: Center(
+                                                                  child: SvgPicture.asset(
+                                                                    'assets/svg/icons/trophy.svg',
+                                                                    width: 16,
+                                                                    height: 16,
+                                                                    colorFilter: ColorFilter.mode(
+                                                                      Theme.of(
+                                                                        context,
+                                                                      ).gymColors.goldRank,
+                                                                      BlendMode
+                                                                          .srcIn,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            )
+                                                          : Material(
+                                                              color: Colors
+                                                                  .transparent,
+                                                              shape:
+                                                                  const CircleBorder(),
+                                                              child: InkWell(
+                                                                customBorder:
+                                                                    const CircleBorder(),
+                                                                onTap: () => GymSetTypeHelper.showSetTypeBottomSheet(
+                                                                  context,
+                                                                  setData.type,
+                                                                  setIndex,
+                                                                  (newType) {
+                                                                    widget.activeSessionCubit.updateSet(
+                                                                      widget
+                                                                          .workoutExercise
+                                                                          .id,
+                                                                      setData
+                                                                          .id,
+                                                                      setData
+                                                                          .isCompleted,
+                                                                      type:
+                                                                          newType,
+                                                                    );
+                                                                  },
+                                                                ),
+                                                                child: Center(
+                                                                  child: Text(
+                                                                    setTypeLabel,
+                                                                    style: TextStyle(
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w900,
+                                                                      fontSize:
+                                                                          14,
+                                                                      color:
+                                                                          setTypeTextColor,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                    );
+                                                  },
+                                                ),
                                               ),
-                                              child: isPR
-                                                  ? Material(
-                                                      color: Colors.transparent,
-                                                      shape:
-                                                          const CircleBorder(),
-                                                      child: InkWell(
-                                                        customBorder:
-                                                            const CircleBorder(),
-                                                        onTap: () {
-                                                          final prDialogMsgs =
-                                                              _generatePRMessages(
-                                                                setData,
-                                                                achievedPRMetrics,
-                                                                exType,
-                                                              );
-                                                          _showPRDialog(
-                                                            context,
-                                                            prDialogMsgs,
+                                            ),
+                                            const SizedBox(width: 16),
+
+                                            Expanded(
+                                              flex: 3,
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  _formatHistoryString(
+                                                    actualHistorySet,
+                                                    exType,
+                                                  ),
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: colorScheme
+                                                        .onSurfaceVariant
+                                                        .withValues(alpha: 0.7),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+
+                                            if (exType ==
+                                                ExerciseType.TIME_ONLY) ...[
+                                              Expanded(
+                                                flex: 4,
+                                                child: CardioTimerRow(
+                                                  setId: setData.id,
+                                                  exerciseId:
+                                                      widget.workoutExercise.id,
+                                                  exerciseName: t
+                                                      .translateDynamic(
+                                                        widget
+                                                            .workoutExercise
+                                                            .exercise
+                                                            .name,
+                                                      ),
+                                                  initialSeconds: setData
+                                                      .durationTimeSeconds,
+                                                  ghostSeconds: ghostTime,
+                                                  isCompleted: isCompleted,
+                                                  isWarmupEx: isWarmupEx,
+                                                  currentMode: setData
+                                                      .timerMode, // <- Data truyền vào
+                                                  activeSessionCubit:
+                                                      widget.activeSessionCubit,
+                                                  formatTime: GymTimerHelper
+                                                      .formatCardioTime,
+                                                  onInteraction: () =>
+                                                      _clearError(setData.id),
+                                                  onTimeTap: () =>
+                                                      _openTimePickerSafely(
+                                                        setData.id,
+                                                        isCompleted,
+                                                        isWarmupEx,
+                                                        ghostTime,
+                                                      ),
+                                                  onTimerUpdate:
+                                                      (
+                                                        isRunning,
+                                                        seconds,
+                                                        mode,
+                                                      ) {
+                                                        _liveTimerRunning[setData
+                                                                .id] =
+                                                            isRunning;
+                                                        _liveTimerValues[setData
+                                                                .id] =
+                                                            seconds;
+                                                        // Có thể bổ sung _liveTimerMode nếu cần
+                                                      },
+                                                  onTimerComplete: () {
+                                                    // Tự động kiểm tra Cheat & Tick hoàn thành
+                                                    HapticFeedback.heavyImpact(); // Rung báo hiệu
+                                                    bool
+                                                    success = _handleSetDataChange(
+                                                      setData.id,
+                                                      exType,
+                                                      false,
+                                                      weight: setData.weight,
+                                                      reps: setData.reps,
+                                                      distance:
+                                                          setData.distanceInKm,
+                                                      steps: setData.steps,
+                                                      time: setData
+                                                          .durationTimeSeconds, // Pass target time
+                                                      timerMode:
+                                                          TimerMode.COUNTDOWN,
+                                                      isCheckAction:
+                                                          true, // ÉP CHẠY VALIDATION ANTI-CHEAT
+                                                    );
+                                                    if (success)
+                                                      _checkAndShowPRAsync(
+                                                        setData.id,
+                                                      );
+                                                  },
+                                                ),
+                                              ),
+                                            ] else ...[
+                                              if (exType !=
+                                                  ExerciseType.REPS_ONLY) ...[
+                                                Expanded(
+                                                  flex:
+                                                      (exType ==
+                                                              ExerciseType
+                                                                  .CARDIO_DISTANCE ||
+                                                          exType ==
+                                                              ExerciseType
+                                                                  .CARDIO_STEPS)
+                                                      ? 2
+                                                      : 3,
+                                                  child: GymExcelCell(
+                                                    initialValue:
+                                                        exType ==
+                                                            ExerciseType
+                                                                .CARDIO_STEPS
+                                                        ? (setData.steps > 0 ||
+                                                                  isCompleted
+                                                              ? setData.steps
+                                                                    .toString()
+                                                              : "")
+                                                        : exType ==
+                                                              ExerciseType
+                                                                  .CARDIO_DISTANCE
+                                                        ? (setData.distanceInKm >
+                                                                      0 ||
+                                                                  isCompleted
+                                                              ? MeasurementFormatter.number(
+                                                                  _units.distanceFromKm(
+                                                                    setData
+                                                                        .distanceInKm,
+                                                                  ),
+                                                                  2,
+                                                                )
+                                                              : "")
+                                                        : ((setData.weight >
+                                                                      0 ||
+                                                                  isCompleted)
+                                                              ? MeasurementFormatter.number(
+                                                                  _units.weightFromKg(
+                                                                    setData
+                                                                        .weight,
+                                                                  ),
+                                                                  1,
+                                                                )
+                                                              : ""),
+                                                    placeholder:
+                                                        exType ==
+                                                            ExerciseType
+                                                                .CARDIO_STEPS
+                                                        ? ghostSteps
+                                                        : exType ==
+                                                              ExerciseType
+                                                                  .CARDIO_DISTANCE
+                                                        ? ghostDistance
+                                                        : ghostWeight,
+                                                    isInteger:
+                                                        exType ==
+                                                        ExerciseType
+                                                            .CARDIO_STEPS,
+                                                    onChanged: (val) {
+                                                      if (exType ==
+                                                          ExerciseType
+                                                              .CARDIO_STEPS) {
+                                                        final parsed =
+                                                            int.tryParse(val);
+                                                        _handleSetDataChange(
+                                                          setData.id,
+                                                          exType,
+                                                          isCompleted,
+                                                          steps:
+                                                              (val.isNotEmpty &&
+                                                                  parsed ==
+                                                                      null)
+                                                              ? -1
+                                                              : (parsed ?? 0),
+                                                        );
+                                                      } else if (exType ==
+                                                          ExerciseType
+                                                              .CARDIO_DISTANCE) {
+                                                        final parsed =
+                                                            double.tryParse(
+                                                              val,
+                                                            );
+                                                        _handleSetDataChange(
+                                                          setData.id,
+                                                          exType,
+                                                          isCompleted,
+                                                          distance:
+                                                              (val.isNotEmpty &&
+                                                                  parsed ==
+                                                                      null)
+                                                              ? -1.0
+                                                              : _units
+                                                                    .distanceToKm(
+                                                                      parsed ??
+                                                                          0.0,
+                                                                    ),
+                                                        );
+                                                      } else {
+                                                        final parsed =
+                                                            double.tryParse(
+                                                              val,
+                                                            );
+                                                        _handleSetDataChange(
+                                                          setData.id,
+                                                          exType,
+                                                          isCompleted,
+                                                          weight:
+                                                              (val.isNotEmpty &&
+                                                                  parsed ==
+                                                                      null)
+                                                              ? -1.0
+                                                              : _units
+                                                                    .weightToKg(
+                                                                      parsed ??
+                                                                          0.0,
+                                                                    ),
+                                                        );
+                                                      }
+                                                    },
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                              ],
+                                              Expanded(
+                                                flex:
+                                                    (exType ==
+                                                            ExerciseType
+                                                                .CARDIO_DISTANCE ||
+                                                        exType ==
+                                                            ExerciseType
+                                                                .CARDIO_STEPS)
+                                                    ? 4
+                                                    : 3,
+                                                child:
+                                                    (exType ==
+                                                            ExerciseType
+                                                                .CARDIO_DISTANCE ||
+                                                        exType ==
+                                                            ExerciseType
+                                                                .CARDIO_STEPS)
+                                                    ? CardioTimerRow(
+                                                        setId: setData.id,
+                                                        exerciseId: widget
+                                                            .workoutExercise
+                                                            .id,
+                                                        exerciseName: t
+                                                            .translateDynamic(
+                                                              widget
+                                                                  .workoutExercise
+                                                                  .exercise
+                                                                  .name,
+                                                            ),
+                                                        initialSeconds: setData
+                                                            .durationTimeSeconds,
+                                                        ghostSeconds: ghostTime,
+                                                        isCompleted:
+                                                            isCompleted,
+                                                        isWarmupEx: isWarmupEx,
+                                                        currentMode: setData
+                                                            .timerMode, // <- Data truyền vào
+                                                        activeSessionCubit: widget
+                                                            .activeSessionCubit,
+                                                        formatTime: GymTimerHelper
+                                                            .formatCardioTime,
+                                                        onInteraction: () =>
+                                                            _clearError(
+                                                              setData.id,
+                                                            ),
+                                                        onTimeTap: () =>
+                                                            _openTimePickerSafely(
+                                                              setData.id,
+                                                              isCompleted,
+                                                              isWarmupEx,
+                                                              ghostTime,
+                                                            ),
+                                                        onTimerUpdate:
+                                                            (
+                                                              isRunning,
+                                                              seconds,
+                                                              mode,
+                                                            ) {
+                                                              _liveTimerRunning[setData
+                                                                      .id] =
+                                                                  isRunning;
+                                                              _liveTimerValues[setData
+                                                                      .id] =
+                                                                  seconds;
+                                                              // Có thể bổ sung _liveTimerMode nếu cần
+                                                            },
+                                                        onTimerComplete: () {
+                                                          // Tự động kiểm tra Cheat & Tick hoàn thành
+                                                          HapticFeedback.heavyImpact(); // Rung báo hiệu
+                                                          bool
+                                                          success = _handleSetDataChange(
+                                                            setData.id,
+                                                            exType,
+                                                            false,
+                                                            weight:
+                                                                setData.weight,
+                                                            reps: setData.reps,
+                                                            distance: setData
+                                                                .distanceInKm,
+                                                            steps:
+                                                                setData.steps,
+                                                            time: setData
+                                                                .durationTimeSeconds, // Pass target time
+                                                            timerMode: TimerMode
+                                                                .COUNTDOWN,
+                                                            isCheckAction:
+                                                                true, // ÉP CHẠY VALIDATION ANTI-CHEAT
+                                                          );
+                                                          if (success)
+                                                            _checkAndShowPRAsync(
+                                                              setData.id,
+                                                            );
+                                                        },
+                                                      )
+                                                    : GymExcelCell(
+                                                        initialValue:
+                                                            (setData.reps > 0 ||
+                                                                isCompleted)
+                                                            ? setData.reps
+                                                                  .toString()
+                                                            : "",
+                                                        placeholder: ghostReps,
+                                                        isInteger: true,
+                                                        onChanged: (val) {
+                                                          final parsed =
+                                                              int.tryParse(val);
+                                                          _handleSetDataChange(
+                                                            setData.id,
+                                                            exType,
+                                                            isCompleted,
+                                                            reps:
+                                                                (val.isNotEmpty &&
+                                                                    parsed ==
+                                                                        null)
+                                                                ? -1
+                                                                : (parsed ?? 0),
                                                           );
                                                         },
-                                                        child: Center(
-                                                          child: SvgPicture.asset(
-                                                            'assets/svg/icons/trophy.svg',
-                                                            width: 16,
-                                                            height: 16,
-                                                            colorFilter:
-                                                                ColorFilter.mode(
-                                                                  Theme.of(
-                                                                        context,
-                                                                      )
-                                                                      .gymColors
-                                                                      .goldRank,
-                                                                  BlendMode
-                                                                      .srcIn,
-                                                                ),
-                                                          ),
-                                                        ),
                                                       ),
-                                                    )
-                                                  : Material(
-                                                      color: Colors.transparent,
-                                                      shape:
-                                                          const CircleBorder(),
-                                                      child: InkWell(
-                                                        customBorder:
-                                                            const CircleBorder(),
-                                                        onTap: () => GymSetTypeHelper.showSetTypeBottomSheet(
-                                                          context,
-                                                          setData.type,
-                                                          setIndex,
-                                                          (newType) {
-                                                            widget
-                                                                .activeSessionCubit
-                                                                .updateSet(
-                                                                  widget
-                                                                      .workoutExercise
-                                                                      .id,
-                                                                  setData.id,
-                                                                  setData
-                                                                      .isCompleted,
-                                                                  type: newType,
-                                                                );
-                                                          },
-                                                        ),
-                                                        child: Center(
-                                                          child: Text(
-                                                            setTypeLabel,
-                                                            style: TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w900,
-                                                              fontSize: 14,
-                                                              color:
-                                                                  setTypeTextColor,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16),
-
-                                    Expanded(
-                                      flex: 3,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          _formatHistoryString(
-                                            actualHistorySet,
-                                            exType,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                            color: colorScheme.onSurfaceVariant
-                                                .withValues(alpha: 0.7),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16),
-
-                                    if (exType == ExerciseType.TIME_ONLY) ...[
-                                      Expanded(
-                                        flex: 4,
-                                        child: CardioTimerRow(
-                                          setId: setData.id,
-                                          exerciseId: widget.workoutExercise.id,
-                                          exerciseName: t.translateDynamic(
-                                            widget
-                                                .workoutExercise
-                                                .exercise
-                                                .name,
-                                          ),
-                                          initialSeconds:
-                                              setData.durationTimeSeconds,
-                                          ghostSeconds: ghostTime,
-                                          isCompleted: isCompleted,
-                                          isWarmupEx: isWarmupEx,
-                                          currentMode: setData
-                                              .timerMode, // <- Data truyền vào
-                                          activeSessionCubit:
-                                              widget.activeSessionCubit,
-                                          formatTime:
-                                              GymTimerHelper.formatCardioTime,
-                                          onInteraction: () =>
-                                              _clearError(setData.id),
-                                          onTimeTap: () =>
-                                              _openTimePickerSafely(
-                                                setData.id,
-                                                isCompleted,
-                                                isWarmupEx,
-                                                ghostTime,
                                               ),
-                                          onTimerUpdate:
-                                              (isRunning, seconds, mode) {
-                                                _liveTimerRunning[setData.id] =
-                                                    isRunning;
-                                                _liveTimerValues[setData.id] =
-                                                    seconds;
-                                                // Có thể bổ sung _liveTimerMode nếu cần
-                                              },
-                                          onTimerComplete: () {
-                                            // Tự động kiểm tra Cheat & Tick hoàn thành
-                                            HapticFeedback.heavyImpact(); // Rung báo hiệu
-                                            bool success = _handleSetDataChange(
-                                              setData.id,
-                                              exType,
-                                              false,
-                                              weight: setData.weight,
-                                              reps: setData.reps,
-                                              distance: setData.distanceInKm,
-                                              steps: setData.steps,
-                                              time: setData
-                                                  .durationTimeSeconds, // Pass target time
-                                              timerMode: TimerMode.COUNTDOWN,
-                                              isCheckAction:
-                                                  true, // ÉP CHẠY VALIDATION ANTI-CHEAT
-                                            );
-                                            if (success)
-                                              _checkAndShowPRAsync(setData.id);
-                                          },
-                                        ),
-                                      ),
-                                    ] else ...[
-                                      if (exType != ExerciseType.REPS_ONLY) ...[
-                                        Expanded(
-                                          flex:
-                                              (exType ==
-                                                      ExerciseType
-                                                          .CARDIO_DISTANCE ||
-                                                  exType ==
-                                                      ExerciseType.CARDIO_STEPS)
-                                              ? 2
-                                              : 3,
-                                          child: GymExcelCell(
-                                            initialValue:
-                                                exType ==
-                                                    ExerciseType.CARDIO_STEPS
-                                                ? (setData.steps > 0 ||
-                                                          isCompleted
-                                                      ? setData.steps.toString()
-                                                      : "")
-                                                : exType ==
-                                                      ExerciseType
-                                                          .CARDIO_DISTANCE
-                                                ? (setData.distanceInKm > 0 ||
-                                                          isCompleted
-                                                      ? MeasurementFormatter.number(
-                                                          _units.distanceFromKm(
-                                                            setData
-                                                                .distanceInKm,
-                                                          ),
-                                                          2,
-                                                        )
-                                                      : "")
-                                                : ((setData.weight > 0 ||
-                                                          isCompleted)
-                                                      ? MeasurementFormatter.number(
-                                                          _units.weightFromKg(
-                                                            setData.weight,
-                                                          ),
-                                                          1,
-                                                        )
-                                                      : ""),
-                                            placeholder:
-                                                exType ==
-                                                    ExerciseType.CARDIO_STEPS
-                                                ? ghostSteps
-                                                : exType ==
-                                                      ExerciseType
-                                                          .CARDIO_DISTANCE
-                                                ? ghostDistance
-                                                : ghostWeight,
-                                            isInteger:
-                                                exType ==
-                                                ExerciseType.CARDIO_STEPS,
-                                            onChanged: (val) {
-                                              if (exType ==
-                                                  ExerciseType.CARDIO_STEPS) {
-                                                final parsed = int.tryParse(
-                                                  val,
-                                                );
-                                                _handleSetDataChange(
-                                                  setData.id,
-                                                  exType,
-                                                  isCompleted,
-                                                  steps:
-                                                      (val.isNotEmpty &&
-                                                          parsed == null)
-                                                      ? -1
-                                                      : (parsed ?? 0),
-                                                );
-                                              } else if (exType ==
-                                                  ExerciseType
-                                                      .CARDIO_DISTANCE) {
-                                                final parsed = double.tryParse(
-                                                  val,
-                                                );
-                                                _handleSetDataChange(
-                                                  setData.id,
-                                                  exType,
-                                                  isCompleted,
-                                                  distance:
-                                                      (val.isNotEmpty &&
-                                                          parsed == null)
-                                                      ? -1.0
-                                                      : _units.distanceToKm(
-                                                          parsed ?? 0.0,
-                                                        ),
-                                                );
-                                              } else {
-                                                final parsed = double.tryParse(
-                                                  val,
-                                                );
-                                                _handleSetDataChange(
-                                                  setData.id,
-                                                  exType,
-                                                  isCompleted,
-                                                  weight:
-                                                      (val.isNotEmpty &&
-                                                          parsed == null)
-                                                      ? -1.0
-                                                      : _units.weightToKg(
-                                                          parsed ?? 0.0,
-                                                        ),
-                                                );
-                                              }
-                                            },
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-                                      Expanded(
-                                        flex:
-                                            (exType ==
-                                                    ExerciseType
-                                                        .CARDIO_DISTANCE ||
-                                                exType ==
-                                                    ExerciseType.CARDIO_STEPS)
-                                            ? 4
-                                            : 3,
-                                        child:
-                                            (exType ==
-                                                    ExerciseType
-                                                        .CARDIO_DISTANCE ||
-                                                exType ==
-                                                    ExerciseType.CARDIO_STEPS)
-                                            ? CardioTimerRow(
-                                                setId: setData.id,
-                                                exerciseId:
-                                                    widget.workoutExercise.id,
-                                                exerciseName: t
-                                                    .translateDynamic(
-                                                      widget
-                                                          .workoutExercise
-                                                          .exercise
-                                                          .name,
-                                                    ),
-                                                initialSeconds:
-                                                    setData.durationTimeSeconds,
-                                                ghostSeconds: ghostTime,
-                                                isCompleted: isCompleted,
-                                                isWarmupEx: isWarmupEx,
-                                                currentMode: setData
-                                                    .timerMode, // <- Data truyền vào
-                                                activeSessionCubit:
-                                                    widget.activeSessionCubit,
-                                                formatTime: GymTimerHelper
-                                                    .formatCardioTime,
-                                                onInteraction: () =>
-                                                    _clearError(setData.id),
-                                                onTimeTap: () =>
-                                                    _openTimePickerSafely(
-                                                      setData.id,
-                                                      isCompleted,
-                                                      isWarmupEx,
-                                                      ghostTime,
-                                                    ),
-                                                onTimerUpdate:
-                                                    (isRunning, seconds, mode) {
-                                                      _liveTimerRunning[setData
-                                                              .id] =
-                                                          isRunning;
-                                                      _liveTimerValues[setData
-                                                              .id] =
-                                                          seconds;
-                                                      // Có thể bổ sung _liveTimerMode nếu cần
-                                                    },
-                                                onTimerComplete: () {
-                                                  // Tự động kiểm tra Cheat & Tick hoàn thành
-                                                  HapticFeedback.heavyImpact(); // Rung báo hiệu
-                                                  bool
-                                                  success = _handleSetDataChange(
-                                                    setData.id,
-                                                    exType,
-                                                    false,
-                                                    weight: setData.weight,
-                                                    reps: setData.reps,
-                                                    distance:
-                                                        setData.distanceInKm,
-                                                    steps: setData.steps,
-                                                    time: setData
-                                                        .durationTimeSeconds, // Pass target time
-                                                    timerMode:
-                                                        TimerMode.COUNTDOWN,
-                                                    isCheckAction:
-                                                        true, // ÉP CHẠY VALIDATION ANTI-CHEAT
-                                                  );
-                                                  if (success)
-                                                    _checkAndShowPRAsync(
-                                                      setData.id,
-                                                    );
-                                                },
-                                              )
-                                            : GymExcelCell(
-                                                initialValue:
-                                                    (setData.reps > 0 ||
-                                                        isCompleted)
-                                                    ? setData.reps.toString()
-                                                    : "",
-                                                placeholder: ghostReps,
-                                                isInteger: true,
-                                                onChanged: (val) {
-                                                  final parsed = int.tryParse(
-                                                    val,
-                                                  );
-                                                  _handleSetDataChange(
-                                                    setData.id,
-                                                    exType,
-                                                    isCompleted,
-                                                    reps:
-                                                        (val.isNotEmpty &&
-                                                            parsed == null)
-                                                        ? -1
-                                                        : (parsed ?? 0),
-                                                  );
-                                                },
-                                              ),
-                                      ),
-                                    ],
-                                    const SizedBox(width: 12),
-                                    SizedBox(
-                                      width: 36,
-                                      child: Center(
-                                        child: InkWell(
-                                          onTap: () {
-                                            HapticFeedback.heavyImpact();
-                                            if (isCompleted) {
-                                              _clearError(setData.id);
-                                              widget.activeSessionCubit
-                                                  .updateSet(
-                                                    widget.workoutExercise.id,
-                                                    setData.id,
-                                                    false,
-                                                    weight: setData.weight,
-                                                    reps: setData.reps,
-                                                    distance:
-                                                        setData.distanceInKm,
-                                                    steps: setData.steps,
-                                                    time: setData
-                                                        .durationTimeSeconds,
-                                                  );
-                                              if (_cachedPRs.containsKey(
-                                                setData.id,
-                                              )) {
-                                                setState(
-                                                  () => _cachedPRs.remove(
-                                                    setData.id,
+                                            ],
+                                            const SizedBox(width: 12),
+                                            SizedBox(
+                                              width: 48,
+                                              child: Center(
+                                                child: Semantics(
+                                                  key: ValueKey(
+                                                    'complete-set-${setData.id}',
                                                   ),
-                                                );
-                                              }
-                                            } else {
-                                              FocusManager.instance.primaryFocus
-                                                  ?.unfocus();
-                                              Future.delayed(
-                                                const Duration(
-                                                  milliseconds: 150,
-                                                ),
-                                                () {
-                                                  if (!context.mounted) return;
-                                                  final latestSession = widget
-                                                      .activeSessionCubit
-                                                      .state
-                                                      .activeWorkout;
-                                                  if (latestSession == null)
-                                                    return;
-                                                  final latestSet = latestSession
-                                                      .exercises
-                                                      .firstWhere(
-                                                        (e) =>
-                                                            e.id ==
-                                                            widget
-                                                                .workoutExercise
-                                                                .id,
-                                                      )
-                                                      .sets
-                                                      .firstWhere(
-                                                        (s) =>
-                                                            s.id == setData.id,
-                                                      );
-                                                  double fillWeight =
-                                                      latestSet.weight;
-                                                  int fillReps = latestSet.reps;
-                                                  double fillDistance =
-                                                      latestSet.distanceInKm;
-                                                  int fillSteps =
-                                                      latestSet.steps;
-
-                                                  bool isRunning =
-                                                      _liveTimerRunning[setData
-                                                          .id] ??
-                                                      false;
-                                                  int liveTime =
-                                                      _liveTimerValues[setData
-                                                          .id] ??
-                                                      0;
-                                                  int fillTime = isRunning
-                                                      ? liveTime
-                                                      : latestSet
-                                                            .durationTimeSeconds;
-                                                  if (ghostingSet != null) {
-                                                    if (exType ==
-                                                        ExerciseType
-                                                            .WEIGHT_REPS) {
-                                                      if (latestSet.weight == 0)
-                                                        fillWeight =
-                                                            ghostingSet.weight;
-                                                      if (latestSet.reps == 0)
-                                                        fillReps =
-                                                            ghostingSet.reps;
-                                                    } else if (exType ==
-                                                        ExerciseType
-                                                            .REPS_ONLY) {
-                                                      if (latestSet.reps == 0)
-                                                        fillReps =
-                                                            ghostingSet.reps;
-                                                    } else if (exType ==
-                                                        ExerciseType
-                                                            .CARDIO_DISTANCE) {
-                                                      if (latestSet
-                                                              .distanceInKm ==
-                                                          0)
-                                                        fillDistance =
-                                                            ghostingSet
-                                                                .distanceInKm;
-                                                      if (fillTime == 0 &&
-                                                          !isRunning)
-                                                        fillTime = ghostingSet
-                                                            .durationTimeSeconds;
-                                                    } else if (exType ==
-                                                        ExerciseType
-                                                            .CARDIO_STEPS) {
-                                                      if (latestSet.steps == 0)
-                                                        fillSteps =
-                                                            ghostingSet.steps;
-                                                      if (fillTime == 0 &&
-                                                          !isRunning)
-                                                        fillTime = ghostingSet
-                                                            .durationTimeSeconds;
-                                                    } else if (exType ==
-                                                        ExerciseType
-                                                            .TIME_ONLY) {
-                                                      if (fillTime == 0 &&
-                                                          !isRunning)
-                                                        fillTime = ghostingSet
-                                                            .durationTimeSeconds;
-                                                    }
-                                                  }
-                                                  bool
-                                                  success = _handleSetDataChange(
-                                                    setData.id,
-                                                    exType,
-                                                    false,
-                                                    weight: fillWeight,
-                                                    reps: fillReps,
-                                                    distance: fillDistance,
-                                                    steps: fillSteps,
-                                                    time: fillTime,
-                                                    timerMode: latestSet
-                                                        .timerMode, // <-- TRUYỀN timerMode ĐỂ KHÔNG BỊ MẤT
-                                                    isCheckAction: true,
-                                                  );
-                                                  if (!success) {
-                                                    HapticFeedback.vibrate();
-                                                  } else {
-                                                    // Truyền ID để hàm tự lấy data mới nhất
-                                                    _checkAndShowPRAsync(
-                                                      setData.id,
-                                                    );
-                                                  }
-                                                },
-                                              );
-                                            }
-                                          },
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          child: AnimatedContainer(
-                                            duration: const Duration(
-                                              milliseconds: 200,
-                                            ),
-                                            curve: Curves.easeOut,
-                                            width: 32,
-                                            height: 32,
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                              color: isPR
-                                                  ? Theme.of(
-                                                      context,
-                                                    ).gymColors.goldRank
-                                                  : isCompleted
-                                                  ? Theme.of(
-                                                      context,
-                                                    ).gymColors.success
-                                                  : colorScheme.surface,
-                                              shape: BoxShape.circle,
-                                              border: !isCompleted
-                                                  ? Border.all(
-                                                      color: colorScheme
-                                                          .outlineVariant
-                                                          .withValues(
-                                                            alpha: 0.5,
+                                                  label:
+                                                      '${t.common.set} ${setIndex + 1}',
+                                                  checked: isCompleted,
+                                                  child: InkWell(
+                                                    onTap: () {
+                                                      HapticFeedback.heavyImpact();
+                                                      if (isCompleted) {
+                                                        _clearError(setData.id);
+                                                        widget
+                                                            .activeSessionCubit
+                                                            .updateSet(
+                                                              widget
+                                                                  .workoutExercise
+                                                                  .id,
+                                                              setData.id,
+                                                              false,
+                                                              weight: setData
+                                                                  .weight,
+                                                              reps:
+                                                                  setData.reps,
+                                                              distance: setData
+                                                                  .distanceInKm,
+                                                              steps:
+                                                                  setData.steps,
+                                                              time: setData
+                                                                  .durationTimeSeconds,
+                                                            );
+                                                        if (_cachedPRs
+                                                            .containsKey(
+                                                              setData.id,
+                                                            )) {
+                                                          setState(
+                                                            () => _cachedPRs
+                                                                .remove(
+                                                                  setData.id,
+                                                                ),
+                                                          );
+                                                        }
+                                                      } else {
+                                                        FocusManager
+                                                            .instance
+                                                            .primaryFocus
+                                                            ?.unfocus();
+                                                        Future.delayed(
+                                                          const Duration(
+                                                            milliseconds: 150,
                                                           ),
-                                                    )
-                                                  : null,
-                                            ),
-                                            child: AnimatedSwitcher(
-                                              duration: const Duration(
-                                                milliseconds: 200,
+                                                          () {
+                                                            if (!context
+                                                                .mounted)
+                                                              return;
+                                                            final latestSession = widget
+                                                                .activeSessionCubit
+                                                                .state
+                                                                .activeWorkout;
+                                                            if (latestSession ==
+                                                                null)
+                                                              return;
+                                                            final latestSet = latestSession
+                                                                .exercises
+                                                                .firstWhere(
+                                                                  (e) =>
+                                                                      e.id ==
+                                                                      widget
+                                                                          .workoutExercise
+                                                                          .id,
+                                                                )
+                                                                .sets
+                                                                .firstWhere(
+                                                                  (s) =>
+                                                                      s.id ==
+                                                                      setData
+                                                                          .id,
+                                                                );
+                                                            double fillWeight =
+                                                                latestSet
+                                                                    .weight;
+                                                            int fillReps =
+                                                                latestSet.reps;
+                                                            double
+                                                            fillDistance =
+                                                                latestSet
+                                                                    .distanceInKm;
+                                                            int fillSteps =
+                                                                latestSet.steps;
+
+                                                            bool isRunning =
+                                                                _liveTimerRunning[setData
+                                                                    .id] ??
+                                                                false;
+                                                            int liveTime =
+                                                                _liveTimerValues[setData
+                                                                    .id] ??
+                                                                0;
+                                                            int fillTime =
+                                                                isRunning
+                                                                ? liveTime
+                                                                : latestSet
+                                                                      .durationTimeSeconds;
+                                                            if (ghostingSet !=
+                                                                null) {
+                                                              if (exType ==
+                                                                  ExerciseType
+                                                                      .WEIGHT_REPS) {
+                                                                if (latestSet
+                                                                        .weight ==
+                                                                    0)
+                                                                  fillWeight =
+                                                                      ghostingSet
+                                                                          .weight;
+                                                                if (latestSet
+                                                                        .reps ==
+                                                                    0)
+                                                                  fillReps =
+                                                                      ghostingSet
+                                                                          .reps;
+                                                              } else if (exType ==
+                                                                  ExerciseType
+                                                                      .REPS_ONLY) {
+                                                                if (latestSet
+                                                                        .reps ==
+                                                                    0)
+                                                                  fillReps =
+                                                                      ghostingSet
+                                                                          .reps;
+                                                              } else if (exType ==
+                                                                  ExerciseType
+                                                                      .CARDIO_DISTANCE) {
+                                                                if (latestSet
+                                                                        .distanceInKm ==
+                                                                    0)
+                                                                  fillDistance =
+                                                                      ghostingSet
+                                                                          .distanceInKm;
+                                                                if (fillTime ==
+                                                                        0 &&
+                                                                    !isRunning)
+                                                                  fillTime =
+                                                                      ghostingSet
+                                                                          .durationTimeSeconds;
+                                                              } else if (exType ==
+                                                                  ExerciseType
+                                                                      .CARDIO_STEPS) {
+                                                                if (latestSet
+                                                                        .steps ==
+                                                                    0)
+                                                                  fillSteps =
+                                                                      ghostingSet
+                                                                          .steps;
+                                                                if (fillTime ==
+                                                                        0 &&
+                                                                    !isRunning)
+                                                                  fillTime =
+                                                                      ghostingSet
+                                                                          .durationTimeSeconds;
+                                                              } else if (exType ==
+                                                                  ExerciseType
+                                                                      .TIME_ONLY) {
+                                                                if (fillTime ==
+                                                                        0 &&
+                                                                    !isRunning)
+                                                                  fillTime =
+                                                                      ghostingSet
+                                                                          .durationTimeSeconds;
+                                                              }
+                                                            }
+                                                            bool
+                                                            success = _handleSetDataChange(
+                                                              setData.id,
+                                                              exType,
+                                                              false,
+                                                              weight:
+                                                                  fillWeight,
+                                                              reps: fillReps,
+                                                              distance:
+                                                                  fillDistance,
+                                                              steps: fillSteps,
+                                                              time: fillTime,
+                                                              timerMode: latestSet
+                                                                  .timerMode, // <-- TRUYỀN timerMode ĐỂ KHÔNG BỊ MẤT
+                                                              isCheckAction:
+                                                                  true,
+                                                            );
+                                                            if (!success) {
+                                                              HapticFeedback.vibrate();
+                                                            } else {
+                                                              // Truyền ID để hàm tự lấy data mới nhất
+                                                              _checkAndShowPRAsync(
+                                                                setData.id,
+                                                              );
+                                                            }
+                                                          },
+                                                        );
+                                                      }
+                                                    },
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          20,
+                                                        ),
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            8,
+                                                          ),
+                                                      child: AnimatedContainer(
+                                                        duration:
+                                                            GymMotion.reduceMotion(
+                                                              context,
+                                                            )
+                                                            ? Duration.zero
+                                                            : GymMotion.quick,
+                                                        curve: GymMotion
+                                                            .stateCurve,
+                                                        width: 32,
+                                                        height: 32,
+                                                        alignment:
+                                                            Alignment.center,
+                                                        decoration: BoxDecoration(
+                                                          color: isPR
+                                                              ? Theme.of(
+                                                                      context,
+                                                                    )
+                                                                    .gymColors
+                                                                    .goldRank
+                                                              : isCompleted
+                                                              ? Theme.of(
+                                                                      context,
+                                                                    )
+                                                                    .gymColors
+                                                                    .success
+                                                              : colorScheme
+                                                                    .surface,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                          border: !isCompleted
+                                                              ? Border.all(
+                                                                  color: colorScheme
+                                                                      .outlineVariant
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.5,
+                                                                      ),
+                                                                )
+                                                              : null,
+                                                        ),
+                                                        child: AnimatedSwitcher(
+                                                          duration:
+                                                              GymMotion.reduceMotion(
+                                                                context,
+                                                              )
+                                                              ? Duration.zero
+                                                              : GymMotion.quick,
+                                                          child: Icon(
+                                                            Symbols.check,
+                                                            key: ValueKey(
+                                                              isCompleted,
+                                                            ),
+                                                            color: isCompleted
+                                                                ? colorScheme
+                                                                      .onError
+                                                                : Colors
+                                                                      .transparent,
+                                                            size: 20,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                               ),
-                                              child: Icon(
-                                                Symbols.check,
-                                                key: ValueKey(isCompleted),
-                                                color: isCompleted
-                                                    ? colorScheme.onError
-                                                    : Colors.transparent,
-                                                size: 20,
-                                              ),
                                             ),
-                                          ),
+                                          ],
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      if (advancedEffortEnabled &&
+                                          MuscleExposureCalculator.isWorkingSet(
+                                            setData,
+                                          ))
+                                        _buildRpeEditor(
+                                          context,
+                                          setData: setData,
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              if (advancedEffortEnabled &&
-                                  MuscleExposureCalculator.isWorkingSet(
-                                    setData,
-                                  ))
-                                _buildRpeEditor(context, setData: setData),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  if (hasError)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8, left: 16),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Symbols.error_outline,
-                            color: colorScheme.error,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            t.translateDynamic(errorKey!),
-                            style: TextStyle(
-                              color: colorScheme.error,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
                             ),
                           ),
+
+                          if (hasError)
+                            Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: 8,
+                                    left: 16,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Symbols.error_outline,
+                                        color: colorScheme.error,
+                                        size: 14,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        t.translateDynamic(errorKey!),
+                                        style: TextStyle(
+                                          color: colorScheme.error,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                                .animate(
+                                  autoPlay: !GymMotion.reduceMotion(context),
+                                  value: GymMotion.reduceMotion(context)
+                                      ? 1
+                                      : null,
+                                )
+                                .fade()
+                                .slideY(begin: -0.2, end: 0),
                         ],
-                      ),
-                    ).animate().fade().slideY(begin: -0.2, end: 0),
-                ],
-              ).animate(key: ValueKey(setData.id), delay: GymMotion.stagger(setIndex)).fade(duration: 400.ms, curve: Curves.easeOutCubic).slideY(begin: 0.1, end: 0);
+                      )
+                      .animate(
+                        key: ValueKey(setData.id),
+                        autoPlay: !GymMotion.reduceMotion(context),
+                        value: GymMotion.reduceMotion(context) ? 1 : null,
+                        delay: GymMotion.reduceMotion(context)
+                            ? null
+                            : GymMotion.stagger(setIndex),
+                      )
+                      .fade(duration: 400.ms, curve: Curves.easeOutCubic)
+                      .slideY(begin: 0.1, end: 0);
 
               if (widget.exerciseIndex == 0 && setIndex == 0) {
                 return GymTourTarget(

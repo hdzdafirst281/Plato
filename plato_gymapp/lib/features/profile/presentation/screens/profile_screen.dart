@@ -645,98 +645,115 @@ class _ProfileScreenState extends State<ProfileScreen>
               bottom: 8,
             ), // reduced padding
             child: Column(
+              key: const ValueKey('profile-rank-content'),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    RankBadge(rankId: profile.activeRankId),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            t.rank.fmt_rp(arg1: profile.currentRp.toString()),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          GymCountdownText(
-                            key: ValueKey(seasonEndMillis),
-                            targetMillis: seasonEndMillis,
-                            style: const TextStyle(
-                              fontSize: 10, // reduced slightly
-                              fontWeight: FontWeight.w600,
-                            ),
-                            highlightColor: colorScheme.onSurfaceVariant,
-                            builder: (context, duration) {
-                              final int diffMillis = duration.inMilliseconds;
-                              if (diffMillis <= 0) {
-                                return Text(
-                                  t.rank.msg_season_ended,
-                                  style:
-                                      const TextStyle(
-                                        fontSize: 10, // reduced
-                                        fontWeight: FontWeight.w600,
-                                      ).copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                );
-                              }
-                              const int oneDayMillis = 24 * 60 * 60 * 1000;
-                              if (diffMillis >= oneDayMillis) {
-                                final daysLeft = (diffMillis / oneDayMillis)
-                                    .ceil();
-                                return Text(
-                                  t.nutrition.fmt_goal_days_left(
-                                    days: daysLeft.toString(),
-                                  ),
-                                  style:
-                                      const TextStyle(
-                                        fontSize: 10, // reduced
-                                        fontWeight: FontWeight.w600,
-                                      ).copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                );
-                              }
-                              final hours = duration.inHours;
-                              final minutes = duration.inMinutes.remainder(60);
-                              final seconds = duration.inSeconds.remainder(60);
-                              String timeText;
-                              if (hours > 0) {
-                                timeText = t.common.time_h_m_s(
-                                  h: hours.toString(),
-                                  m: minutes.toString(),
-                                  s: seconds.toString(),
-                                );
-                              } else if (minutes > 0) {
-                                timeText = t.common.time_m_s(
-                                  m: minutes.toString(),
-                                  s: seconds.toString(),
-                                );
-                              } else {
-                                timeText = t.common.time_s(
-                                  s: seconds.toString(),
-                                );
-                              }
-                              return Text(
-                                timeText,
-                                style: const TextStyle(
-                                  fontSize: 10, // reduced
-                                  fontWeight: FontWeight.w600,
-                                ).copyWith(color: colorScheme.error),
-                              );
-                            },
-                          ),
-                        ],
+                LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth * 0.55,
+                        ),
+                        child: RankBadge(rankId: profile.activeRankId),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              key: const ValueKey('profile-rank-points'),
+                              t.rank.fmt_rp(arg1: profile.currentRp.toString()),
+                              textAlign: TextAlign.end,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            GymCountdownText(
+                              key: ValueKey(seasonEndMillis),
+                              targetMillis: seasonEndMillis,
+                              style: const TextStyle(
+                                fontSize: 10, // reduced slightly
+                                fontWeight: FontWeight.w600,
+                              ),
+                              highlightColor: colorScheme.onSurfaceVariant,
+                              builder: (context, duration) {
+                                final int diffMillis = duration.inMilliseconds;
+                                if (diffMillis <= 0) {
+                                  return Text(
+                                    t.rank.msg_season_ended,
+                                    textAlign: TextAlign.end,
+                                    style:
+                                        const TextStyle(
+                                          fontSize: 10, // reduced
+                                          fontWeight: FontWeight.w600,
+                                        ).copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                  );
+                                }
+                                const int oneDayMillis = 24 * 60 * 60 * 1000;
+                                if (diffMillis >= oneDayMillis) {
+                                  final daysLeft = (diffMillis / oneDayMillis)
+                                      .ceil();
+                                  return Text(
+                                    t.nutrition.fmt_goal_days_left(
+                                      days: daysLeft.toString(),
+                                    ),
+                                    textAlign: TextAlign.end,
+                                    style:
+                                        const TextStyle(
+                                          fontSize: 10, // reduced
+                                          fontWeight: FontWeight.w600,
+                                        ).copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                  );
+                                }
+                                final hours = duration.inHours;
+                                final minutes = duration.inMinutes.remainder(
+                                  60,
+                                );
+                                final seconds = duration.inSeconds.remainder(
+                                  60,
+                                );
+                                String timeText;
+                                if (hours > 0) {
+                                  timeText = t.common.time_h_m_s(
+                                    h: hours.toString(),
+                                    m: minutes.toString(),
+                                    s: seconds.toString(),
+                                  );
+                                } else if (minutes > 0) {
+                                  timeText = t.common.time_m_s(
+                                    m: minutes.toString(),
+                                    s: seconds.toString(),
+                                  );
+                                } else {
+                                  timeText = t.common.time_s(
+                                    s: seconds.toString(),
+                                  );
+                                }
+                                return Text(
+                                  timeText,
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(
+                                    fontSize: 10, // reduced
+                                    fontWeight: FontWeight.w600,
+                                  ).copyWith(color: colorScheme.error),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 6),
                 RankZoneProgressBar(
@@ -1292,7 +1309,6 @@ class RankBadge extends StatelessWidget {
                 fontSize: 14,
               ),
               softWrap: true,
-              maxLines: 2,
             ),
           ),
         ],

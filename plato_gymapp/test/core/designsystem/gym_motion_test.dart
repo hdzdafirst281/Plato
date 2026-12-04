@@ -289,7 +289,7 @@ void main() {
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.6);
   });
 
-  testWidgets('podium waits for entrance then reveals ranks 3, 2, 1', (
+  testWidgets('podium starts on activation then reveals ranks 3, 2, 1', (
     tester,
   ) async {
     var active = false;
@@ -306,21 +306,23 @@ void main() {
             rebuild = setState;
             return GymMotionScope(
               active: active,
-              child: Row(
-                children: [
-                  for (final rank in [2, 1, 3])
-                    GymStableValueBuilder(
-                      motionValue: motions[rank]!,
-                      value: 1,
-                      waitForEntrance: true,
-                      delay: GymMotion.visualization * (3 - rank),
-                      curve: Curves.linear,
-                      builder: (context, value, child) {
-                        values[rank] = value;
-                        return const SizedBox();
-                      },
-                    ),
-                ],
+              child: TickerMode(
+                enabled: active,
+                child: Row(
+                  children: [
+                    for (final rank in [2, 1, 3])
+                      GymStableValueBuilder(
+                        motionValue: motions[rank]!,
+                        value: 1,
+                        delay: Duration(milliseconds: 650 * (3 - rank)),
+                        curve: Curves.linear,
+                        builder: (context, value, child) {
+                          values[rank] = value;
+                          return const SizedBox();
+                        },
+                      ),
+                  ],
+                ),
               ),
             );
           },
@@ -333,11 +335,6 @@ void main() {
     expect(values.values, everyElement(0));
     rebuild(() => active = true);
     await tester.pump();
-    await tester.pump(GymMotion.sequenceStartDelay);
-    await tester.pump();
-    await tester.pump(GymMotion.sequence);
-    expect(values.values, everyElement(0));
-    await tester.pump(const Duration(milliseconds: 16));
     await tester.pump();
 
     for (final rank in [3, 2, 1]) {
@@ -346,10 +343,11 @@ void main() {
       for (var waiting = rank - 1; waiting >= 1; waiting--) {
         expect(values[waiting], 0, reason: 'rank $waiting must wait');
       }
-      await tester.pump(const Duration(milliseconds: 700));
-      expect(values[rank], 1, reason: 'rank $rank finishes its own step');
+      await tester.pump(const Duration(milliseconds: 550));
       await tester.pump();
     }
+    await tester.pump(GymMotion.visualization);
+    expect(values.values, everyElement(1));
 
     rebuild(() {});
     await tester.pump();

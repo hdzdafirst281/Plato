@@ -59,6 +59,15 @@ class _HeatmapDetailScreenState extends State<HeatmapDetailScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (GymMotion.reduceMotion(context)) {
+      _animController.stop();
+      _animController.value = 1;
+    }
+  }
+
+  @override
   void dispose() {
     _animController.dispose();
     super.dispose();

@@ -461,18 +461,34 @@ class _GamificationScreenState extends State<GamificationScreen>
         children: [
           if (all.length >= 3) ...[
             // Podium owns its entrance; GymMotionItem would remount its timers.
-            _PodiumView(
-              top3: all.take(3).toList(),
-              activeRankId: userProfile.activeRankId,
-              marqueeAnimation: _marqueeController,
-              motionValueFor: (userId) =>
-                  _podiumMotions.putIfAbsent(userId, GymMotionValue.new),
+            AnimatedBuilder(
+              animation: Listenable.merge([
+                globalActiveTabIndex,
+                globalIsTabSwiping,
+                _tabController,
+              ]),
+              builder: (context, child) => TickerMode(
+                enabled:
+                    globalActiveTabIndex.value == 2 &&
+                    !globalIsTabSwiping.value &&
+                    (isTablet ||
+                        (!_tabController.indexIsChanging &&
+                            _tabController.index == 1)),
+                child: child!,
+              ),
+              child: _PodiumView(
+                top3: all.take(3).toList(),
+                activeRankId: userProfile.activeRankId,
+                marqueeAnimation: _marqueeController,
+                motionValueFor: (userId) =>
+                    _podiumMotions.putIfAbsent(userId, GymMotionValue.new),
+              ),
             ),
 
             const SizedBox(height: 32),
             ...all.skip(3).toList().asMap().entries.map((entry) {
               return GymMotionItem(
-                stage: entry.key + 3,
+                stage: entry.key.clamp(0, 2),
                 effect: GymMotionEffect.slideFromEnd,
                 child: _RankItem(
                   entry: entry.value,

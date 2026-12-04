@@ -10,6 +10,8 @@ usecases:
       - dietary_preferences
       - allergen_preferences
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_dialog.dart"
+      - "plato_gymapp/lib/core/designsystem/components/gym_shake_wrapper.dart"
       - "plato_gymapp/lib/features/auth/presentation/screens/custom_splash_screen.dart"
       - "plato_gymapp/lib/core/navigation/app_router.dart"
       - "plato_gymapp/lib/features/auth/presentation/screens/onboarding_screen.dart"
@@ -225,6 +227,7 @@ usecases:
       - avatar
       - cloud_avatar
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_shake_wrapper.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/profile_screen.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/profile_settings_screen.dart"
       - "plato_gymapp/lib/features/profile/presentation/bloc/profile_cubit.dart"
@@ -256,6 +259,7 @@ usecases:
       - nutrition_targets
       - custom_macros
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_shake_wrapper.dart"
       - "plato_gymapp/lib/features/nutrition/presentation/screens/nutrition_screen.dart"
       - "plato_gymapp/lib/features/nutrition/presentation/components/nutrition_components.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/profile_settings_screen.dart"
@@ -286,13 +290,17 @@ usecases:
       - exercise_details
       - exercise_progress
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_motion.dart"
       - "plato_gymapp/lib/core/designsystem/components/gym_scroll_to_top_button.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/exercise_library_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/exercise_details_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/bloc/exercise_library_cubit.dart"
+      - "plato_gymapp/lib/features/workout/presentation/bloc/exercise_library_cubit.freezed.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/exercise_repository.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/workout_repository.dart"
     localization_keys:
+      - common.none
+      - common.error_generic
       - common.scroll_to_top
       - explore.title_library_main
       - explore.hint_library_search
@@ -317,12 +325,16 @@ usecases:
       - exercise_images
       - exercise_library
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_dialog.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/create_custom_exercise_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/exercise_details_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/exercise_library_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/bloc/exercise_library_cubit.dart"
+      - "plato_gymapp/lib/features/workout/presentation/bloc/exercise_library_cubit.freezed.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/exercise_repository.dart"
     localization_keys:
+      - common.none
+      - common.error_generic
       - explore.title_create_cust_ex
       - explore.title_edit_cust_ex
       - explore.lbl_cust_ex_name
@@ -373,6 +385,8 @@ usecases:
       - muscle_split
       - routine_cloud_sync
     code_paths:
+      - "plato_gymapp/lib/features/workout/presentation/components/workout_section_header.dart"
+      - "plato_gymapp/lib/core/designsystem/components/gym_dialog.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/routine_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/workout_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/bloc/editor_cubit.dart"
@@ -473,6 +487,7 @@ usecases:
       - proactive_weight_safety
       - workout_xp_rate_limit
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_dialog.dart"
       - "plato_gymapp/lib/core/navigation/main_scaffold.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/workout_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/log_workout_screen.dart"
@@ -497,6 +512,11 @@ usecases:
       - "plato_gymapp/lib/core/worker/background_workout_service.dart"
       - "plato_gymapp/lib/core/utils/workout_permission_helper.dart"
     localization_keys:
+      - common.set
+      - workout.title_main
+      - nutrition.title_main
+      - gamification.title_main
+      - profile.title_main
       - workout.title_auto_finish
       - workout.desc_auto_finish
       - workout.btn_finish_now
@@ -570,6 +590,7 @@ usecases:
       - workout_deletion
       - workout_metrics
     code_paths:
+      - "plato_gymapp/lib/features/workout/presentation/components/workout_section_header.dart"
       - "plato_gymapp/lib/core/designsystem/components/gym_scroll_to_top_button.dart"
       - "plato_gymapp/lib/core/navigation/app_router.dart"
       - "plato_gymapp/lib/core/navigation/app_routes.dart"
@@ -626,6 +647,7 @@ usecases:
       - recovery_notifications
       - decayed_training_balance
     code_paths:
+      - "plato_gymapp/lib/features/workout/presentation/components/workout_section_header.dart"
       - "plato_gymapp/lib/core/designsystem/components/gym_animated_progress_bar.dart"
       - "plato_gymapp/lib/features/workout/presentation/screens/workout_screen.dart"
       - "plato_gymapp/lib/features/workout/presentation/components/workout_components.dart"
@@ -666,6 +688,8 @@ usecases:
       - muscle_balance
       - body_heatmap
     code_paths:
+      - "plato_gymapp/lib/core/designsystem/components/gym_dialog.dart"
+      - "plato_gymapp/lib/core/designsystem/components/gym_motion.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/profile_screen.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/stats_screen.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/stats/*.dart"
@@ -934,6 +958,7 @@ usecases:
     code_paths:
       - "plato_gymapp/lib/features/gamification/presentation/screens/rank_screen.dart"
       - "plato_gymapp/lib/features/gamification/presentation/components/rank_components.dart"
+      - "plato_gymapp/lib/core/designsystem/components/gym_motion.dart"
       - "plato_gymapp/lib/features/gamification/presentation/components/rank_zone_progress_bar.dart"
       - "plato_gymapp/lib/features/profile/presentation/screens/profile_screen.dart"
       - "plato_gymapp/lib/features/gamification/presentation/bloc/rank_cubit.dart"

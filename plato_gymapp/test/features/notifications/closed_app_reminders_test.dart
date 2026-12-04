@@ -687,14 +687,16 @@ void main() {
         MuscleGroup.ABS,
       ],
     ).copyWith(id: 'full-body', name: 'Full body');
+    // Keep legs red at reminder time instead of relying on the RPE 7 fallback.
+    final history = [
+      completedWorkout(
+        now.subtract(const Duration(hours: 1)),
+        muscles: const [MuscleGroup.QUADS],
+      ).copyWith(rpe: 10),
+    ];
     final items = plan(
       now: now,
-      history: [
-        completedWorkout(
-          now.subtract(const Duration(hours: 1)),
-          muscles: const [MuscleGroup.QUADS],
-        ),
-      ],
+      history: history,
       routinesById: {'full-body': routine},
       schedules: [
         ScheduledWorkoutEntity(
@@ -713,6 +715,15 @@ void main() {
       ],
     );
     final workout = items.singleWhere((item) => item.sourceId == 'adjusted');
+    expect(
+      RecoveryForecastService(
+        history,
+        at: now,
+      ).snapshotAt(workout.at).muscles[MajorMuscleGroup.LEGS]!.percentage,
+      lessThan(RecoveryForecastService.restThreshold),
+      reason:
+          'The adjustment scenario requires red legs when the reminder fires.',
+    );
     expect(
       workout.bodyKey,
       'notifications.body_workout_reminder_recovery_adjusted',
@@ -1214,7 +1225,7 @@ void main() {
       completedWorkout(
         now.subtract(const Duration(hours: 4)),
         muscles: const [MuscleGroup.BICEPS],
-      ),
+      ).copyWith(rpe: 10),
     ];
     final fivePercentLow = completedWorkout(
       now,
@@ -1231,11 +1242,16 @@ void main() {
       ],
     ).copyWith(id: 'twenty-percent-low', name: 'Twenty percent low');
 
-    final ranked = RecoveryForecastService(
-      history,
-      at: now,
-    ).rankRoutines([twentyPercentLow, fivePercentLow]);
+    final forecast = RecoveryForecastService(history, at: now);
+    expect(
+      forecast.snapshotAt(now).muscles[MajorMuscleGroup.ARMS]!.percentage,
+      lessThan(RecoveryForecastService.restThreshold),
+      reason: 'The ranking scenario requires a red muscle, not a yellow one.',
+    );
+    final ranked = forecast.rankRoutines([twentyPercentLow, fivePercentLow]);
 
+    expect(ranked.first.redShare, closeTo(5, .001));
+    expect(ranked.last.redShare, closeTo(20, .001));
     expect(ranked.map((item) => item.state).toSet(), {
       RoutineRecoveryState.readyAdjusted,
     });

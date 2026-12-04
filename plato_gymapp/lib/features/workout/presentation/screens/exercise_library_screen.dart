@@ -20,6 +20,7 @@ import 'package:plato_gymapp/core/utils/tour_keys.dart';
 
 import '../../../../core/designsystem/components/gym_top_bar.dart';
 import '../../../../core/designsystem/components/gym_motion.dart';
+import '../../../../core/designsystem/components/gym_shimmer.dart';
 import '../../../../core/designsystem/components/gym_search_bar.dart';
 import '../../../../core/database/enums.dart';
 import '../../../../core/database/entities.dart';
@@ -85,9 +86,13 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
         AppRouter.isTourActive.value = false;
         return;
       }
-      AppRouter.startTour(context, [TourKeys.libraryAddCustomBtn], onCompleted: () {
-        tourCubit.completeExerciseLibraryTour();
-      });
+      AppRouter.startTour(
+        context,
+        [TourKeys.libraryAddCustomBtn],
+        onCompleted: () {
+          tourCubit.completeExerciseLibraryTour();
+        },
+      );
     });
   }
 
@@ -393,9 +398,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final allExercises = context.select<ExerciseLibraryCubit, List<Exercise>>(
-      (cubit) => cubit.state.exercises,
-    );
+    final state = context.watch<ExerciseLibraryCubit>().state;
+    final allExercises = state.exercises;
     final frequencyMap = context.select<WorkoutCubit, Map<String, int>>(
       (cubit) => cubit.state.exerciseFrequencyMap,
     );
@@ -482,7 +486,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
         onBackClick: () => context.pop(),
         actions: [
           GymTourTarget(
-            isActive: !context.read<TourCubit>().state.hasSeenExerciseLibrary || forceShowTour,
+            isActive:
+                !context.read<TourCubit>().state.hasSeenExerciseLibrary ||
+                forceShowTour,
             tourKey: TourKeys.libraryAddCustomBtn,
             title: t.tour.library_add_cust_title,
             description: t.tour.library_add_cust_desc,
@@ -501,394 +507,466 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
           ),
         ],
       ),
-      floatingActionButton: GymScrollToTopButton(
-        controller: _scrollController,
-      ),
+      floatingActionButton: GymScrollToTopButton(controller: _scrollController),
       body: GymMotionItem(
         stage: 1,
         child: Center(
           child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Builder(
-            builder: (context) {
-              final isTablet = ResponsiveBreakpoints.of(context).largerThan(MOBILE);
-              
-              Widget searchAndFilter = SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: GymSearchBar(
-                          searchQuery: _searchQuery,
-                          onSearchChange: (v) {
-                            if (_debouncer?.isActive ?? false) {
-                              _debouncer?.cancel();
-                            }
-                            _debouncer = Timer(
-                              const Duration(milliseconds: 300),
-                              () => setState(() => _searchQuery = v),
-                            );
-                          },
-                          placeholderText: t.explore.hint_library_search,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      if (isTablet) ...[
-                        _buildFilterButton<MuscleGroup>(
-                          context: context,
-                          selectedItems: _filterMuscles,
-                          defaultHint: t.explore.lbl_filter_muscle,
-                          labelBuilder: _translateMuscle,
-                          onClear: () =>
-                              setState(() => _filterMuscles.clear()),
-                          onTap: () {
-                            final groupedMuscles =
-                                <String, List<MuscleGroup>>{};
-                            for (var m in MuscleGroup.values) {
-                              String majorKey;
-                              if (m.major == MajorMuscleGroup.FULL_BODY ||
-                                  m.major == MajorMuscleGroup.CARDIO) {
-                                majorKey = 'common.other';
-                              } else {
-                                majorKey =
-                                    'muscles.${m.major.name.toLowerCase()}';
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Builder(
+              builder: (context) {
+                final isTablet = ResponsiveBreakpoints.of(
+                  context,
+                ).largerThan(MOBILE);
+
+                Widget searchAndFilter = SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: GymSearchBar(
+                            searchQuery: _searchQuery,
+                            onSearchChange: (v) {
+                              if (_debouncer?.isActive ?? false) {
+                                _debouncer?.cancel();
                               }
-                              groupedMuscles
-                                  .putIfAbsent(majorKey, () => [])
-                                  .add(m);
-                            }
-                            _showFilterBottomSheet<MuscleGroup>(
-                              context: context,
-                              title: t.explore.lbl_filter_muscle,
-                              selectedItems: _filterMuscles,
-                              groupedItems: groupedMuscles,
-                              labelBuilder: _translateMuscle,
-                              onClearAll: () =>
-                                  setState(() => _filterMuscles.clear()),
-                              onToggleItem: (item) {
-                                setState(() {
-                                  if (_filterMuscles.contains(item)) {
-                                    _filterMuscles.remove(item);
-                                  } else {
-                                    _filterMuscles.add(item);
-                                  }
-                                });
-                              },
-                            );
-                          },
+                              _debouncer = Timer(
+                                const Duration(milliseconds: 300),
+                                () => setState(() => _searchQuery = v),
+                              );
+                            },
+                            placeholderText: t.explore.hint_library_search,
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        _buildFilterButton<Equipment>(
-                          context: context,
-                          selectedItems: _filterEquipments,
-                          defaultHint: t.explore.lbl_filter_equipment,
-                          labelBuilder: _translateEquipment,
-                          onClear: () =>
-                              setState(() => _filterEquipments.clear()),
-                          onTap: () {
-                            _showFilterBottomSheet<Equipment>(
-                              context: context,
-                              title: t.explore.lbl_filter_equipment,
-                              selectedItems: _filterEquipments,
-                              groupedItems: {'': Equipment.values},
-                              labelBuilder: _translateEquipment,
-                              onClearAll: () =>
-                                  setState(() => _filterEquipments.clear()),
-                              onToggleItem: (item) {
-                                setState(() {
-                                  if (_filterEquipments.contains(item)) {
-                                    _filterEquipments.remove(item);
-                                  } else {
-                                    _filterEquipments.add(item);
-                                  }
-                                });
-                              },
-                            );
-                          },
-                        ),
-                      ] else ...[
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildFilterButton<MuscleGroup>(
+                        const SizedBox(height: 16),
+                        if (isTablet) ...[
+                          _buildFilterButton<MuscleGroup>(
+                            context: context,
+                            selectedItems: _filterMuscles,
+                            defaultHint: t.explore.lbl_filter_muscle,
+                            labelBuilder: _translateMuscle,
+                            onClear: () =>
+                                setState(() => _filterMuscles.clear()),
+                            onTap: () {
+                              final groupedMuscles =
+                                  <String, List<MuscleGroup>>{};
+                              for (var m in MuscleGroup.values) {
+                                String majorKey;
+                                if (m.major == MajorMuscleGroup.FULL_BODY ||
+                                    m.major == MajorMuscleGroup.CARDIO) {
+                                  majorKey = 'common.other';
+                                } else {
+                                  majorKey =
+                                      'muscles.${m.major.name.toLowerCase()}';
+                                }
+                                groupedMuscles
+                                    .putIfAbsent(majorKey, () => [])
+                                    .add(m);
+                              }
+                              _showFilterBottomSheet<MuscleGroup>(
                                 context: context,
+                                title: t.explore.lbl_filter_muscle,
                                 selectedItems: _filterMuscles,
-                                defaultHint: t.explore.lbl_filter_muscle,
+                                groupedItems: groupedMuscles,
                                 labelBuilder: _translateMuscle,
-                                onClear: () =>
+                                onClearAll: () =>
                                     setState(() => _filterMuscles.clear()),
-                                onTap: () {
-                                  final groupedMuscles =
-                                      <String, List<MuscleGroup>>{};
-                                  for (var m in MuscleGroup.values) {
-                                    String majorKey;
-                                    if (m.major == MajorMuscleGroup.FULL_BODY ||
-                                        m.major == MajorMuscleGroup.CARDIO) {
-                                      majorKey = 'common.other';
+                                onToggleItem: (item) {
+                                  setState(() {
+                                    if (_filterMuscles.contains(item)) {
+                                      _filterMuscles.remove(item);
                                     } else {
-                                      majorKey =
-                                          'muscles.${m.major.name.toLowerCase()}';
+                                      _filterMuscles.add(item);
                                     }
-                                    groupedMuscles
-                                        .putIfAbsent(majorKey, () => [])
-                                        .add(m);
-                                  }
-
-                                  _showFilterBottomSheet<MuscleGroup>(
-                                    context: context,
-                                    title: t.explore.lbl_filter_muscle,
-                                    selectedItems: _filterMuscles,
-                                    groupedItems: groupedMuscles,
-                                    labelBuilder: _translateMuscle,
-                                    onClearAll: () =>
-                                        setState(() => _filterMuscles.clear()),
-                                    onToggleItem: (item) {
-                                      setState(() {
-                                        if (_filterMuscles.contains(item)) {
-                                          _filterMuscles.remove(item);
-                                        } else {
-                                          _filterMuscles.add(item);
-                                        }
-                                      });
-                                    },
-                                  );
+                                  });
                                 },
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildFilterButton<Equipment>(
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          _buildFilterButton<Equipment>(
+                            context: context,
+                            selectedItems: _filterEquipments,
+                            defaultHint: t.explore.lbl_filter_equipment,
+                            labelBuilder: _translateEquipment,
+                            onClear: () =>
+                                setState(() => _filterEquipments.clear()),
+                            onTap: () {
+                              _showFilterBottomSheet<Equipment>(
                                 context: context,
+                                title: t.explore.lbl_filter_equipment,
                                 selectedItems: _filterEquipments,
-                                defaultHint: t.explore.lbl_filter_equipment,
+                                groupedItems: {'': Equipment.values},
                                 labelBuilder: _translateEquipment,
-                                onClear: () =>
+                                onClearAll: () =>
                                     setState(() => _filterEquipments.clear()),
-                                onTap: () {
-                                  _showFilterBottomSheet<Equipment>(
-                                    context: context,
-                                    title: t.explore.lbl_filter_equipment,
-                                    selectedItems: _filterEquipments,
-                                    groupedItems: {'': Equipment.values},
-                                    labelBuilder: _translateEquipment,
-                                    onClearAll: () =>
-                                        setState(() => _filterEquipments.clear()),
-                                    onToggleItem: (item) {
-                                      setState(() {
-                                        if (_filterEquipments.contains(item)) {
-                                          _filterEquipments.remove(item);
-                                        } else {
-                                          _filterEquipments.add(item);
-                                        }
-                                      });
-                                    },
-                                  );
+                                onToggleItem: (item) {
+                                  setState(() {
+                                    if (_filterEquipments.contains(item)) {
+                                      _filterEquipments.remove(item);
+                                    } else {
+                                      _filterEquipments.add(item);
+                                    }
+                                  });
                                 },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-
-                      if (widget.mode == LibraryMode.view)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 16.0, left: 4.0),
-                          child: Row(
+                              );
+                            },
+                          ),
+                        ] else ...[
+                          Row(
                             children: [
-                              Text(
-                                '${filteredExercises.length}',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: colorScheme.primary,
+                              Expanded(
+                                child: _buildFilterButton<MuscleGroup>(
+                                  context: context,
+                                  selectedItems: _filterMuscles,
+                                  defaultHint: t.explore.lbl_filter_muscle,
+                                  labelBuilder: _translateMuscle,
+                                  onClear: () =>
+                                      setState(() => _filterMuscles.clear()),
+                                  onTap: () {
+                                    final groupedMuscles =
+                                        <String, List<MuscleGroup>>{};
+                                    for (var m in MuscleGroup.values) {
+                                      String majorKey;
+                                      if (m.major ==
+                                              MajorMuscleGroup.FULL_BODY ||
+                                          m.major == MajorMuscleGroup.CARDIO) {
+                                        majorKey = 'common.other';
+                                      } else {
+                                        majorKey =
+                                            'muscles.${m.major.name.toLowerCase()}';
+                                      }
+                                      groupedMuscles
+                                          .putIfAbsent(majorKey, () => [])
+                                          .add(m);
+                                    }
+
+                                    _showFilterBottomSheet<MuscleGroup>(
+                                      context: context,
+                                      title: t.explore.lbl_filter_muscle,
+                                      selectedItems: _filterMuscles,
+                                      groupedItems: groupedMuscles,
+                                      labelBuilder: _translateMuscle,
+                                      onClearAll: () => setState(
+                                        () => _filterMuscles.clear(),
+                                      ),
+                                      onToggleItem: (item) {
+                                        setState(() {
+                                          if (_filterMuscles.contains(item)) {
+                                            _filterMuscles.remove(item);
+                                          } else {
+                                            _filterMuscles.add(item);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  },
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildFilterButton<Equipment>(
+                                  context: context,
+                                  selectedItems: _filterEquipments,
+                                  defaultHint: t.explore.lbl_filter_equipment,
+                                  labelBuilder: _translateEquipment,
+                                  onClear: () =>
+                                      setState(() => _filterEquipments.clear()),
+                                  onTap: () {
+                                    _showFilterBottomSheet<Equipment>(
+                                      context: context,
+                                      title: t.explore.lbl_filter_equipment,
+                                      selectedItems: _filterEquipments,
+                                      groupedItems: {'': Equipment.values},
+                                      labelBuilder: _translateEquipment,
+                                      onClearAll: () => setState(
+                                        () => _filterEquipments.clear(),
+                                      ),
+                                      onToggleItem: (item) {
+                                        setState(() {
+                                          if (_filterEquipments.contains(
+                                            item,
+                                          )) {
+                                            _filterEquipments.remove(item);
+                                          } else {
+                                            _filterEquipments.add(item);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+
+                        if (widget.mode == LibraryMode.view)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 16.0,
+                              left: 4.0,
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  '${filteredExercises.length}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    t.profile.btn_menu_exercises.toUpperCase(),
+                                    style: TextStyle(
+                                      color: colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+
+                final error = Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    t.common.error_generic,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: colorScheme.error),
+                  ),
+                );
+                Widget exerciseList = filteredExercises.isEmpty
+                    ? Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (state.loadStatus ==
+                                  ExerciseLibraryLoadStatus.error)
+                                error,
+                              Icon(
+                                state.exercises.isEmpty
+                                    ? Symbols.inbox
+                                    : Symbols.search_off,
+                                size: 40,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 12),
                               Text(
-                                t.profile.btn_menu_exercises.toUpperCase(),
+                                state.exercises.isEmpty
+                                    ? t.common.none
+                                    : t.explore.msg_library_not_found,
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                    ],
-                  ),
-                ),
-              );
-
-              Widget exerciseList = filteredExercises.isEmpty
-                  ? Center(
-                      child: Text(
-                        t.explore.msg_library_not_found,
-                        style: TextStyle(color: colorScheme.onSurfaceVariant),
-                      ),
-                    )
-                  : CustomScrollView(
-                      controller: _scrollController,
-                      key: ValueKey(
-                        'scroll_${_searchQuery}_${_filterMuscles.length}_${_filterEquipments.length}',
-                      ),
-                      slivers: [
-                        if (suggestedList.isNotEmpty) ...[
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                left: 16,
-                                right: 16,
-                                top: 8,
-                                bottom: 16,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Symbols.star,
-                                    color: Theme.of(
-                                      context,
-                                    ).gymColors.goldRank,
-                                    size: 16,
-                                    fill: 1.0,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    t.explore.lbl_suggested_for_you
-                                        .toUpperCase(),
-                                    style: TextStyle(
+                      )
+                    : CustomScrollView(
+                        controller: _scrollController,
+                        key: ValueKey(
+                          'scroll_${_searchQuery}_${_filterMuscles.length}_${_filterEquipments.length}',
+                        ),
+                        slivers: [
+                          if (state.loadStatus ==
+                              ExerciseLibraryLoadStatus.error)
+                            SliverToBoxAdapter(child: error),
+                          if (suggestedList.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 16,
+                                  right: 16,
+                                  top: 8,
+                                  bottom: 16,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Symbols.star,
                                       color: Theme.of(
                                         context,
                                       ).gymColors.goldRank,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
-                                      letterSpacing: 1.0,
+                                      size: 16,
+                                      fill: 1.0,
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          _buildSliverExerciseList(suggestedList),
-                        ],
-
-                        if (recentList.isNotEmpty) ...[
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                left: 16,
-                                right: 16,
-                                top: suggestedList.isNotEmpty ? 24 : 8,
-                                bottom: 16,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Symbols.history,
-                                    color: colorScheme.primary,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    t.explore.lbl_recent.toUpperCase(),
-                                    style: TextStyle(
-                                      color: colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
-                                      letterSpacing: 1.0,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          _buildSliverExerciseList(recentList),
-                        ],
-
-                        if (otherList.isNotEmpty) ...[
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                left: 16,
-                                right: 16,
-                                top:
-                                    (suggestedList.isNotEmpty ||
-                                        recentList.isNotEmpty)
-                                    ? 24
-                                    : 8,
-                                bottom: 16,
-                              ),
-                              child: Text(
-                                (suggestedList.isNotEmpty ||
-                                        recentList.isNotEmpty)
-                                    ? t.explore.lbl_all_other_exercises
-                                          .toUpperCase()
-                                    : t.explore.lbl_ex_list
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      t.explore.lbl_suggested_for_you
                                           .toUpperCase(),
-                                style: TextStyle(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  letterSpacing: 1.0,
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).gymColors.goldRank,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                          _buildSliverExerciseList(otherList),
+                            _buildSliverExerciseList(suggestedList),
+                          ],
+
+                          if (recentList.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  left: 16,
+                                  right: 16,
+                                  top: suggestedList.isNotEmpty ? 24 : 8,
+                                  bottom: 16,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Symbols.history,
+                                      color: colorScheme.primary,
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      t.explore.lbl_recent.toUpperCase(),
+                                      style: TextStyle(
+                                        color: colorScheme.primary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            _buildSliverExerciseList(recentList),
+                          ],
+
+                          if (otherList.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  left: 16,
+                                  right: 16,
+                                  top:
+                                      (suggestedList.isNotEmpty ||
+                                          recentList.isNotEmpty)
+                                      ? 24
+                                      : 8,
+                                  bottom: 16,
+                                ),
+                                child: Text(
+                                  (suggestedList.isNotEmpty ||
+                                          recentList.isNotEmpty)
+                                      ? t.explore.lbl_all_other_exercises
+                                            .toUpperCase()
+                                      : t.explore.lbl_ex_list.toUpperCase(),
+                                  style: TextStyle(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            _buildSliverExerciseList(otherList),
+                          ],
                         ],
-                      ],
-                    );
+                      );
 
-              Widget mainContent;
-              if (isTablet) {
-                mainContent = Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                if (state.loadStatus == ExerciseLibraryLoadStatus.loading) {
+                  exerciseList = ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: List.generate(
+                      4,
+                      (_) => const Padding(
+                        padding: EdgeInsets.only(bottom: 16),
+                        child: GymShimmer(child: GymShimmerBlock(height: 80)),
+                      ),
+                    ),
+                  );
+                } else if (state.loadStatus ==
+                        ExerciseLibraryLoadStatus.error &&
+                    state.exercises.isEmpty) {
+                  exerciseList = Center(
+                    child: SingleChildScrollView(child: error),
+                  );
+                }
+                exerciseList = GymContentSwitcher(
+                  stateKey:
+                      '${state.loadStatus.name}-${state.exercises.isEmpty
+                          ? 'empty'
+                          : filteredExercises.isEmpty
+                          ? 'filtered'
+                          : 'content'}',
+                  child: exerciseList,
+                );
+
+                Widget mainContent;
+                if (isTablet) {
+                  mainContent = Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 4, child: searchAndFilter),
+                      Expanded(flex: 6, child: exerciseList),
+                    ],
+                  );
+                } else {
+                  mainContent = Column(
+                    children: [
+                      Flexible(
+                        flex: 0,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+                          ),
+                          child: searchAndFilter,
+                        ),
+                      ),
+                      Expanded(child: exerciseList),
+                    ],
+                  );
+                }
+
+                return Column(
                   children: [
-                    Expanded(
-                      flex: 4,
-                      child: searchAndFilter,
-                    ),
-                    Expanded(
-                      flex: 6,
-                      child: exerciseList,
-                    ),
+                    Expanded(child: mainContent),
+                    if (widget.mode == LibraryMode.multiSelect &&
+                        _selectedExercises.isNotEmpty)
+                      _buildMultiSelectBottomBar(colorScheme),
                   ],
                 );
-              } else {
-                mainContent = Column(
-                  children: [
-                    searchAndFilter,
-                    Expanded(
-                      child: exerciseList,
-                    ),
-                  ],
-                );
-              }
-
-              return Column(
-                children: [
-                  Expanded(child: mainContent),
-                  if (widget.mode == LibraryMode.multiSelect &&
-                      _selectedExercises.isNotEmpty)
-                    _buildMultiSelectBottomBar(colorScheme),
-                ],
-              );
-            },
+              },
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -1044,7 +1122,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
             context.pop();
           },
           child: Text(
-            t.explore.btn_library_add_selected_count(arg1: _selectedExercises.length.toString()),
+            t.explore.btn_library_add_selected_count(
+              arg1: _selectedExercises.length.toString(),
+            ),
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ),
@@ -1198,12 +1278,16 @@ class _ExerciseCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final effectivelySelected = isSelected || isPreSelected;
 
-    final displayName = exercise.isCustom ? exercise.name : t.translateDynamic(exercise.name);
+    final displayName = exercise.isCustom
+        ? exercise.name
+        : t.translateDynamic(exercise.name);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: GymMotion.reduceMotion(context)
+            ? Duration.zero
+            : GymMotion.content,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: isPreSelected
@@ -1233,7 +1317,9 @@ class _ExerciseCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
+                    duration: GymMotion.reduceMotion(context)
+                        ? Duration.zero
+                        : GymMotion.content,
                     transitionBuilder: (child, anim) =>
                         ScaleTransition(scale: anim, child: child),
                     child: _buildAvatar(
@@ -1249,43 +1335,58 @@ class _ExerciseCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                displayName,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: isPreSelected
-                                      ? colorScheme.onSurfaceVariant
-                                      : colorScheme.onSurface,
-                                ),
-                              ),
-                            ),
-                            if (exercise.isCustom)
-                              Container(
-                                margin: const EdgeInsets.only(left: 8),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(
-                                    context,
-                                  ).gymColors.goldRank.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                        LayoutBuilder(
+                          key: const ValueKey('exercise-library-name-row'),
+                          builder: (context, constraints) => Row(
+                            children: [
+                              Expanded(
                                 child: Text(
-                                  t.explore.lbl_cust_ex,
+                                  key: const ValueKey('exercise-library-name'),
+                                  displayName,
                                   style: TextStyle(
-                                    fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: Theme.of(context).gymColors.goldRank,
+                                    fontSize: 16,
+                                    color: isPreSelected
+                                        ? colorScheme.onSurfaceVariant
+                                        : colorScheme.onSurface,
                                   ),
                                 ),
                               ),
-                          ],
+                              if (exercise.isCustom)
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: constraints.maxWidth * 0.5,
+                                  ),
+                                  child: Container(
+                                    key: const ValueKey(
+                                      'exercise-library-custom-badge',
+                                    ),
+                                    margin: const EdgeInsets.only(left: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .gymColors
+                                          .goldRank
+                                          .withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      t.explore.lbl_cust_ex,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(
+                                          context,
+                                        ).gymColors.goldRank,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Wrap(

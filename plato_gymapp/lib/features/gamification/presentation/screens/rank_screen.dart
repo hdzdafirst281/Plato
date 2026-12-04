@@ -176,6 +176,8 @@ class _RankScreenState extends State<RankScreen>
     final rankState = context.watch<RankCubit>().state;
 
     final bool isTablet = ResponsiveBreakpoints.of(context).largerThan(MOBILE);
+    final tabHeight =
+        56 + (MediaQuery.textScalerOf(context).scale(13) - 13) * 1.5;
 
     final Widget bottomTabBar = Container(
       decoration: BoxDecoration(
@@ -219,7 +221,7 @@ class _RankScreenState extends State<RankScreen>
             indicatorSize: TabBarIndicatorSize.tab,
             tabs: [
               Tab(
-                height: 56,
+                height: tabHeight,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -231,7 +233,7 @@ class _RankScreenState extends State<RankScreen>
                 ),
               ),
               Tab(
-                height: 56,
+                height: tabHeight,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,

@@ -18,6 +18,8 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$ExerciseLibraryState {
   List<Exercise> get exercises => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
+  ExerciseLibraryLoadStatus get loadStatus =>
+      throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $ExerciseLibraryStateCopyWith<ExerciseLibraryState> get copyWith =>
@@ -30,7 +32,10 @@ abstract class $ExerciseLibraryStateCopyWith<$Res> {
           $Res Function(ExerciseLibraryState) then) =
       _$ExerciseLibraryStateCopyWithImpl<$Res, ExerciseLibraryState>;
   @useResult
-  $Res call({List<Exercise> exercises, bool isLoading});
+  $Res call(
+      {List<Exercise> exercises,
+      bool isLoading,
+      ExerciseLibraryLoadStatus loadStatus});
 }
 
 /// @nodoc
@@ -49,6 +54,7 @@ class _$ExerciseLibraryStateCopyWithImpl<$Res,
   $Res call({
     Object? exercises = null,
     Object? isLoading = null,
+    Object? loadStatus = null,
   }) {
     return _then(_value.copyWith(
       exercises: null == exercises
@@ -59,6 +65,10 @@ class _$ExerciseLibraryStateCopyWithImpl<$Res,
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
+      loadStatus: null == loadStatus
+          ? _value.loadStatus
+          : loadStatus // ignore: cast_nullable_to_non_nullable
+              as ExerciseLibraryLoadStatus,
     ) as $Val);
   }
 }
@@ -71,7 +81,10 @@ abstract class _$$ExerciseLibraryStateImplCopyWith<$Res>
       __$$ExerciseLibraryStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<Exercise> exercises, bool isLoading});
+  $Res call(
+      {List<Exercise> exercises,
+      bool isLoading,
+      ExerciseLibraryLoadStatus loadStatus});
 }
 
 /// @nodoc
@@ -87,6 +100,7 @@ class __$$ExerciseLibraryStateImplCopyWithImpl<$Res>
   $Res call({
     Object? exercises = null,
     Object? isLoading = null,
+    Object? loadStatus = null,
   }) {
     return _then(_$ExerciseLibraryStateImpl(
       exercises: null == exercises
@@ -97,6 +111,10 @@ class __$$ExerciseLibraryStateImplCopyWithImpl<$Res>
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
+      loadStatus: null == loadStatus
+          ? _value.loadStatus
+          : loadStatus // ignore: cast_nullable_to_non_nullable
+              as ExerciseLibraryLoadStatus,
     ));
   }
 }
@@ -105,7 +123,9 @@ class __$$ExerciseLibraryStateImplCopyWithImpl<$Res>
 
 class _$ExerciseLibraryStateImpl implements _ExerciseLibraryState {
   const _$ExerciseLibraryStateImpl(
-      {final List<Exercise> exercises = const [], this.isLoading = false})
+      {final List<Exercise> exercises = const [],
+      this.isLoading = false,
+      this.loadStatus = ExerciseLibraryLoadStatus.loading})
       : _exercises = exercises;
 
   final List<Exercise> _exercises;
@@ -120,10 +140,13 @@ class _$ExerciseLibraryStateImpl implements _ExerciseLibraryState {
   @override
   @JsonKey()
   final bool isLoading;
+  @override
+  @JsonKey()
+  final ExerciseLibraryLoadStatus loadStatus;
 
   @override
   String toString() {
-    return 'ExerciseLibraryState(exercises: $exercises, isLoading: $isLoading)';
+    return 'ExerciseLibraryState(exercises: $exercises, isLoading: $isLoading, loadStatus: $loadStatus)';
   }
 
   @override
@@ -134,12 +157,14 @@ class _$ExerciseLibraryStateImpl implements _ExerciseLibraryState {
             const DeepCollectionEquality()
                 .equals(other._exercises, _exercises) &&
             (identical(other.isLoading, isLoading) ||
-                other.isLoading == isLoading));
+                other.isLoading == isLoading) &&
+            (identical(other.loadStatus, loadStatus) ||
+                other.loadStatus == loadStatus));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, const DeepCollectionEquality().hash(_exercises), isLoading);
+  int get hashCode => Object.hash(runtimeType,
+      const DeepCollectionEquality().hash(_exercises), isLoading, loadStatus);
 
   @JsonKey(ignore: true)
   @override
@@ -153,12 +178,15 @@ class _$ExerciseLibraryStateImpl implements _ExerciseLibraryState {
 abstract class _ExerciseLibraryState implements ExerciseLibraryState {
   const factory _ExerciseLibraryState(
       {final List<Exercise> exercises,
-      final bool isLoading}) = _$ExerciseLibraryStateImpl;
+      final bool isLoading,
+      final ExerciseLibraryLoadStatus loadStatus}) = _$ExerciseLibraryStateImpl;
 
   @override
   List<Exercise> get exercises;
   @override
   bool get isLoading;
+  @override
+  ExerciseLibraryLoadStatus get loadStatus;
   @override
   @JsonKey(ignore: true)
   _$$ExerciseLibraryStateImplCopyWith<_$ExerciseLibraryStateImpl>

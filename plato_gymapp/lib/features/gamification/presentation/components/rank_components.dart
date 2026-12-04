@@ -27,6 +27,7 @@ class _RankGaugeHeader extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final gymColors = Theme.of(context).gymColors;
     final rankColor = _getRankColor(context, currentRank.id);
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 20;
 
     final double maxRenderRP = isMaxRank
         ? (currentRank.maintainPoints * 1.5)
@@ -55,8 +56,8 @@ class _RankGaugeHeader extends StatelessWidget {
         final double availableWidth = constraints.maxWidth;
         final double availableHeight = constraints.maxHeight;
 
-        // [FIX 1] Khoảng không gian DÀNH RIÊNG cho phần text phía dưới (để không cấn vào đồ thị)
-        const double bottomTextSpace = 65.0;
+        // Estimate only for arc sizing; the footer keeps its natural height.
+        const double estimatedFooterHeight = 65.0;
         const double baseStroke = 20.0;
 
         // 1. Tính max radius theo CHIỀU NGANG
@@ -68,9 +69,10 @@ class _RankGaugeHeader extends StatelessWidget {
         // Tổng chiều cao lý thuyết của Arc = radius (phần trên tâm) + radius * 0.588 (phần dưới tâm) = radius * 1.588
         // Trừ đi không gian cho text, độ dày viền và padding an toàn (8px)
         final double maxRadiusH =
-            (availableHeight - bottomTextSpace - baseStroke - 8.0) / 1.588;
+            (availableHeight - estimatedFooterHeight - baseStroke - 8.0) /
+            1.588;
 
-        // 3. Chốt Radius an toàn nhất (Fit hoàn hảo không bao giờ tràn viền)
+        // Keep the arc readable; the header can scroll on short viewports.
         final double optimalRadius = math.max(
           60.0,
           math.min(maxRadiusW, maxRadiusH),
@@ -93,122 +95,142 @@ class _RankGaugeHeader extends StatelessWidget {
             centerY + (optimalRadius * 0.588) + (strokeWidthScaled / 2) + 4.0;
         final double chartWidth = (optimalRadius * 2) + strokeWidthScaled;
 
-        return SizedBox(
-          width: availableWidth,
-          height: availableHeight,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment
-                .spaceBetween, // [FIX 4] Tự động dàn đều không gian
-            children: [
-              SizedBox(
-                width: chartWidth,
-                height: chartHeight,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    GymStableValueBuilder(
-                      motionValue: gaugeMotion,
-                      value: targetRatio,
-                      duration: GymMotion.visualization,
-                      builder: (context, value, child) => RepaintBoundary(
-                        child: CustomPaint(
-                          size: Size(chartWidth, chartHeight),
-                          painter: _GaugeChartPainter(
-                            currentRatio: value,
-                            maintainRatio: maintainRatio,
-                            promoteRatio: promoteRatio,
-                            maintainPoints: currentRank.maintainPoints,
-                            promotePoints: currentRank.promotePoints,
-                            isRank1: currentRank.id == 1,
-                            isMaxRank: isMaxRank,
-                            colorDemotion: colorScheme.error,
-                            colorMaintain: gymColors.goldRank,
-                            colorPromote: gymColors.success,
-                            colorIndicator: colorScheme.primary,
-                            surfaceColor: colorScheme.surface,
-                            baseTrackColor: colorScheme.onSurfaceVariant,
-                            outlineVariantColor: colorScheme.outlineVariant,
-                            rpLabelColor: colorScheme.primary,
-                            strokeWidth: strokeWidthScaled,
-                            radius: optimalRadius,
-                            safeCenterY: centerY,
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: availableHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment
+                  .spaceBetween, // [FIX 4] Tự động dàn đều không gian
+              children: [
+                SizedBox(
+                  width: chartWidth,
+                  height: chartHeight,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      GymStableValueBuilder(
+                        motionValue: gaugeMotion,
+                        value: targetRatio,
+                        duration: GymMotion.visualization,
+                        builder: (context, value, child) => RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size(chartWidth, chartHeight),
+                            painter: _GaugeChartPainter(
+                              currentRatio: value,
+                              maintainRatio: maintainRatio,
+                              promoteRatio: promoteRatio,
+                              maintainPoints: currentRank.maintainPoints,
+                              promotePoints: currentRank.promotePoints,
+                              isRank1: currentRank.id == 1,
+                              isMaxRank: isMaxRank,
+                              colorDemotion: colorScheme.error,
+                              colorMaintain: gymColors.goldRank,
+                              colorPromote: gymColors.success,
+                              colorIndicator: colorScheme.primary,
+                              surfaceColor: colorScheme.surface,
+                              baseTrackColor: colorScheme.onSurfaceVariant,
+                              outlineVariantColor: colorScheme.outlineVariant,
+                              rpLabelColor: colorScheme.primary,
+                              strokeWidth: strokeWidthScaled,
+                              radius: optimalRadius,
+                              safeCenterY: centerY,
+                            ),
                           ),
                         ),
                       ),
-                    ),
 
-                    Positioned(
-                      top: centerY - (90 * scaleFactor),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.only(bottom: 8 * scaleFactor),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: rankColor.withValues(alpha: 0.35),
-                                  blurRadius: 28 * scaleFactor,
-                                  spreadRadius: -6,
-                                ),
-                              ],
+                      Positioned(
+                        top: centerY - (90 * scaleFactor),
+                        left: 0,
+                        right: 0,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.only(bottom: 8 * scaleFactor),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: rankColor.withValues(alpha: 0.35),
+                                    blurRadius: 28 * scaleFactor,
+                                    spreadRadius: -6,
+                                  ),
+                                ],
+                              ),
+                              child: Image.asset(
+                                _getBadgeAssetPath(currentRank.id),
+                                width: 100 * scaleFactor,
+                                height: 100 * scaleFactor,
+                                cacheWidth: (100 * scaleFactor * 3).round(),
+                                cacheHeight: (100 * scaleFactor * 3).round(),
+                                fit: BoxFit.contain,
+                              ),
                             ),
-                            child: Image.asset(
-                              _getBadgeAssetPath(currentRank.id),
-                              width: 100 * scaleFactor,
-                              height: 100 * scaleFactor,
-                              cacheWidth: (100 * scaleFactor * 3).round(),
-                              cacheHeight: (100 * scaleFactor * 3).round(),
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                          Text(
-                            _translateRankName(currentRank.nameKey),
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.5,
-                                  height: 1.0,
-                                  fontSize: 16 * scaleFactor,
-                                ),
-                          ),
-                          SizedBox(height: 10 * scaleFactor),
-                          _RPTypography(
-                            text: t.rank.fmt_rp(arg1: points.toString()),
-                            fontSize: 40.0 * scaleFactor,
-                          ),
-                        ],
+                            if (!largeText)
+                              Text(
+                                _translateRankName(currentRank.nameKey),
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.5,
+                                      height: 1.0,
+                                      fontSize: 16 * scaleFactor,
+                                    ),
+                              ),
+                            if (!largeText) SizedBox(height: 10 * scaleFactor),
+                            if (!largeText)
+                              _RPTypography(
+                                text: t.rank.fmt_rp(arg1: points.toString()),
+                                fontSize: 40.0 * scaleFactor,
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
 
-              // Container bọc text ở dưới cùng để quản lý không gian
-              SizedBox(
-                height: bottomTextSpace,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      t.rank.fmt_cycle_duration(arg1: startDate, arg2: endDate),
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 11,
-                        fontWeight: FontWeight.normal,
+                if (largeText) ...[
+                  Text(
+                    _translateRankName(currentRank.nameKey),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  _RPTypography(
+                    text: t.rank.fmt_rp(arg1: points.toString()),
+                    fontSize: 32,
+                  ),
+                ],
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        t.rank.fmt_cycle_duration(
+                          arg1: startDate,
+                          arg2: endDate,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: 11,
+                          fontWeight: FontWeight.normal,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    _MiniSeasonCountdownBadge(
-                      cycleStartMillis: cycleStartMillis,
-                    ),
-                  ],
+                      const SizedBox(height: 6),
+                      _MiniSeasonCountdownBadge(
+                        cycleStartMillis: cycleStartMillis,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -856,45 +878,61 @@ class _HistoryLineChartState extends State<_HistoryLineChart> {
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Column(
+        key: const ValueKey('rank-history-content'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Bộ lọc thời gian (Toggle)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                t.rank.title_history_chart,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: [
-                    _TimeFilterChip(
-                      label: t.stats.lbl_time_range_year,
-                      isSelected: _selectedRange == RankChartTimeRange.oneYear,
-                      onTap: () => setState(
-                        () => _selectedRange = RankChartTimeRange.oneYear,
-                      ),
+          LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    key: const ValueKey('rank-history-title'),
+                    t.rank.title_history_chart,
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
-                    _TimeFilterChip(
-                      label: t.stats.lbl_time_range_all,
-                      isSelected: _selectedRange == RankChartTimeRange.allTime,
-                      onTap: () => setState(
-                        () => _selectedRange = RankChartTimeRange.allTime,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.6,
+                  ),
+                  child: Container(
+                    key: const ValueKey('rank-history-filter'),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: OverflowBar(
+                      overflowAlignment: OverflowBarAlignment.end,
+                      overflowSpacing: 4,
+                      children: [
+                        _TimeFilterChip(
+                          label: t.stats.lbl_time_range_year,
+                          isSelected:
+                              _selectedRange == RankChartTimeRange.oneYear,
+                          onTap: () => setState(
+                            () => _selectedRange = RankChartTimeRange.oneYear,
+                          ),
+                        ),
+                        _TimeFilterChip(
+                          label: t.stats.lbl_time_range_all,
+                          isSelected:
+                              _selectedRange == RankChartTimeRange.allTime,
+                          onTap: () => setState(
+                            () => _selectedRange = RankChartTimeRange.allTime,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
 
           const SizedBox(height: 12),
@@ -922,12 +960,14 @@ class _HistoryLineChartState extends State<_HistoryLineChart> {
 
           // 2. Biểu đồ
           if (chartData.isEmpty)
-            Container(
-              height: 220, // [FIX] Đã giảm chiều cao
-              alignment: Alignment.center,
-              child: Text(
-                t.rank.msg_history_empty,
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 220),
+              child: Center(
+                child: Text(
+                  t.rank.msg_history_empty,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colorScheme.onSurfaceVariant),
+                ),
               ),
             )
           else
@@ -1009,25 +1049,9 @@ class _RankHistoryLineChartData extends StatefulWidget {
       _RankHistoryLineChartDataState();
 }
 
-class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animController;
-  late Animation<double> _growthAnim;
+class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData> {
   int _selectedIndex = -1;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: GymMotion.visualization,
-    );
-    _growthAnim = CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOutCubic,
-    );
-    _animController.forward();
-  }
+  Map<(int, int), double> _paintedValues = {};
 
   @override
   void didUpdateWidget(covariant _RankHistoryLineChartData oldWidget) {
@@ -1035,14 +1059,7 @@ class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData>
     if (oldWidget.timeRange != widget.timeRange ||
         oldWidget.dataPoints.length != widget.dataPoints.length) {
       _selectedIndex = -1;
-      _animController.forward(from: 0.0);
     }
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
   }
 
   double _getAxisStep(double maxVal) {
@@ -1100,7 +1117,11 @@ class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData>
           : padLeft + (i * w / (widget.dataPoints.length - 1));
 
       // 2. Lấy toạ độ tâm Y của điểm (giả định progress đã là 1.0)
-      double cy = h - ((widget.dataPoints[i].rp / axisMax) * chartHeight);
+      final point = widget.dataPoints[i];
+      final value =
+          _paintedValues[(point.timestamp, point.rankId)] ??
+          point.rp.toDouble();
+      double cy = h - ((value / axisMax) * chartHeight);
 
       // 3. Tính khoảng cách đường chéo 2D (Euclidean distance)
       final dist = math.sqrt(
@@ -1170,10 +1191,15 @@ class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData>
             chartHeight,
             axisMax,
           ),
-          child: AnimatedBuilder(
-            animation: _growthAnim,
-            builder: (context, _) {
-              final progress = _growthAnim.value;
+          child: GymAnimatedChartValues(
+            key: ValueKey(widget.timeRange),
+            values: {
+              for (final p in widget.dataPoints)
+                (p.timestamp, p.rankId): p.rp.toDouble(),
+            },
+            builder: (context, values) {
+              _paintedValues = values;
+              const progress = 1.0;
 
               List<Offset> points = [];
               for (int i = 0; i < widget.dataPoints.length; i++) {
@@ -1182,8 +1208,13 @@ class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData>
                     : padLeft + (i * w / (widget.dataPoints.length - 1));
                 double cy =
                     h -
-                    ((widget.dataPoints[i].rp / axisMax) * chartHeight) *
-                        progress;
+                    (((values[(
+                                  widget.dataPoints[i].timestamp,
+                                  widget.dataPoints[i].rankId,
+                                )] ??
+                                widget.dataPoints[i].rp.toDouble()) /
+                            axisMax) *
+                        chartHeight);
                 points.add(Offset(cx, cy));
               }
 
@@ -1217,7 +1248,9 @@ class _RankHistoryLineChartDataState extends State<_RankHistoryLineChartData>
                       top: p.dy - (badgeSize / 2),
                       child: IgnorePointer(
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                          duration: GymMotion.reduceMotion(context)
+                              ? Duration.zero
+                              : GymMotion.quick,
                           width: badgeSize,
                           height: badgeSize,
                           decoration: BoxDecoration(
@@ -1776,6 +1809,7 @@ class _MiniSeasonCountdownBadge extends StatelessWidget {
 
         return Text(
           text,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 20,
             color: textColor,

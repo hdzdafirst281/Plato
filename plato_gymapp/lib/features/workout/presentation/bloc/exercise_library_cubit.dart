@@ -8,12 +8,16 @@ import '../../data/repositories/exercise_repository.dart';
 
 part 'exercise_library_cubit.freezed.dart';
 
+enum ExerciseLibraryLoadStatus { loading, ready, error }
+
 // --- 1. ĐỊNH NGHĨA STATE ---
 @freezed
 class ExerciseLibraryState with _$ExerciseLibraryState {
   const factory ExerciseLibraryState({
     @Default([]) List<Exercise> exercises,
     @Default(false) bool isLoading,
+    @Default(ExerciseLibraryLoadStatus.loading)
+    ExerciseLibraryLoadStatus loadStatus,
   }) = _ExerciseLibraryState;
 }
 
@@ -21,30 +25,39 @@ class ExerciseLibraryState with _$ExerciseLibraryState {
 @lazySingleton // Sử dụng lazySingleton để Cubit này sống xuyên suốt vòng đời app
 class ExerciseLibraryCubit extends Cubit<ExerciseLibraryState> {
   final ExerciseRepository _exerciseRepo;
-  
+
   StreamSubscription? _exerciseSubscription;
 
   Map<String, Exercise>? _exerciseMapCache;
   List<Exercise>? _lastExercisesForMap;
 
   Map<String, Exercise> get exerciseMap {
-    if (_exerciseMapCache == null || !identical(_lastExercisesForMap, state.exercises)) {
+    if (_exerciseMapCache == null ||
+        !identical(_lastExercisesForMap, state.exercises)) {
       _lastExercisesForMap = state.exercises;
       _exerciseMapCache = {for (final e in state.exercises) e.id: e};
     }
     return _exerciseMapCache!;
   }
 
-  ExerciseLibraryCubit(this._exerciseRepo) : super(const ExerciseLibraryState()) {
+  ExerciseLibraryCubit(this._exerciseRepo)
+    : super(const ExerciseLibraryState()) {
     // Tự động lắng nghe thay đổi từ database ngay khi khởi tạo
-    _exerciseSubscription = _exerciseRepo.exercisesStream.listen((list) {
-      emit(state.copyWith(exercises: list)); 
-    });
+    _exerciseSubscription = _exerciseRepo.exercisesStream.listen(
+      (list) => emit(
+        state.copyWith(
+          exercises: list,
+          loadStatus: ExerciseLibraryLoadStatus.ready,
+        ),
+      ),
+      onError: (Object error, StackTrace stackTrace) =>
+          emit(state.copyWith(loadStatus: ExerciseLibraryLoadStatus.error)),
+    );
   }
 
   @override
   Future<void> close() {
-    _exerciseSubscription?.cancel(); 
+    _exerciseSubscription?.cancel();
     return super.close();
   }
 

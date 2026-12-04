@@ -18,14 +18,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/database/app_database.dart';
 import 'core/designsystem/theme/app_theme.dart';
-import 'core/designsystem/theme/theme_cubit.dart'; 
+import 'core/designsystem/theme/theme_cubit.dart';
 import 'core/navigation/app_router.dart';
 import 'core/worker/sync_manager.dart';
-import 'core/worker/background_workout_service.dart'; 
-import 'core/di/injection.dart'; 
-import 'core/utils/focus_utils.dart'; 
+import 'core/worker/background_workout_service.dart';
+import 'core/di/injection.dart';
+import 'core/utils/focus_utils.dart';
 
-import 'core/bloc/tour/tour_cubit.dart'; 
+import 'core/bloc/tour/tour_cubit.dart';
 
 // Import Seeder
 import 'features/workout/data/program_seeder.dart';
@@ -51,9 +51,9 @@ void main() async {
   try {
     await dotenv.load(fileName: ".env");
     await SyncManager.initialize();
-    
+
     await BackgroundWorkoutService().initialize();
-    
+
     // Khởi tạo các Dependecies (bao gồm SharedPreferences đăng ký trong GetIt)
     await configureDependencies();
     await getIt.allReady();
@@ -66,7 +66,7 @@ void main() async {
       LocaleSettings.useDeviceLocale();
     }
 
-    final db = getIt<AppDatabase>(); 
+    final db = getIt<AppDatabase>();
     final programDao = db.workoutProgramDao;
     final currentPrograms = await programDao.getAllPrograms();
 
@@ -76,18 +76,19 @@ void main() async {
       await programDao.insertPrograms(seedData);
     }
 
-    await NotificationCoordinator(db, prefs, getIt<WorkoutRepository>(), getIt<AuthRepository>()).initialize();
+    await NotificationCoordinator(
+      db,
+      prefs,
+      getIt<WorkoutRepository>(),
+      getIt<AuthRepository>(),
+    ).initialize();
     try {
       await NotificationBackgroundWorker.register();
     } catch (error) {
       debugPrint('Notification background registration failed: $error');
     }
 
-    runApp(
-      TranslationProvider(
-        child: const GymApp(),
-      ),
-    );
+    runApp(TranslationProvider(child: const GymApp()));
   } catch (e, stackTrace) {
     runApp(
       MaterialApp(
@@ -115,7 +116,7 @@ class GymApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => ThemeCubit()), 
+        BlocProvider(create: (_) => ThemeCubit()),
         BlocProvider(create: (_) => getIt<AuthCubit>()),
         BlocProvider(create: (_) => getIt<OnboardingCubit>()),
         BlocProvider(create: (_) => getIt<ActiveSessionCubit>(), lazy: false),
@@ -127,9 +128,12 @@ class GymApp extends StatelessWidget {
         BlocProvider(create: (_) => getIt<StatsCubit>()),
         BlocProvider(create: (_) => getIt<GamificationCubit>()),
         BlocProvider(create: (_) => getIt<RankCubit>()),
-        
+
         // [SỬA LỖI Ở ĐÂY]: Sử dụng đúng TourCubit đã khởi tạo
-        BlocProvider(create: (_) => TourCubit(getIt<SharedPreferences>(), getIt<AuthRepository>())),
+        BlocProvider(
+          create: (_) =>
+              TourCubit(getIt<SharedPreferences>(), getIt<AuthRepository>()),
+        ),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, currentThemeMode) {
@@ -138,27 +142,12 @@ class GymApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             supportedLocales: AppLocaleUtils.supportedLocales,
-            locale: TranslationProvider.of(context).flutterLocale, 
+            locale: TranslationProvider.of(context).flutterLocale,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
-            themeMode: currentThemeMode, 
-            routerConfig: AppRouter.router, 
+            themeMode: currentThemeMode,
+            routerConfig: AppRouter.router,
             builder: (context, child) {
-              // [UI/UX FIX]: 1. Lấy MediaQuery hiện tại của OS
-              final mediaQueryData = MediaQuery.of(context);
-              
-              // [UI/UX FIX]: 2. Clamping TextScaler (Ngưỡng an toàn: 0.9x -> 1.25x)
-              final clampedTextScaler = mediaQueryData.textScaler.clamp(
-                minScaleFactor: 0.9,
-                maxScaleFactor: 1.25,
-              );
-
-              // [UI/UX FIX]: 3. Bọc child gốc bằng MediaQuery đã được khống chế text scale
-              final clampedChild = MediaQuery(
-                data: mediaQueryData.copyWith(textScaler: clampedTextScaler),
-                child: child!,
-              );
-
               // 4. Khởi tạo Breakpoints bọc lấy toàn bộ app
               return ResponsiveBreakpoints.builder(
                 breakpoints: [
@@ -171,24 +160,29 @@ class GymApp extends StatelessWidget {
                 child: Builder(
                   builder: (innerContext) {
                     Widget wrapper = GlobalNotificationWrapper(
-                      child: NotificationFeedbackHost(child: GlobalFocusUtils(child: clampedChild))
+                      child: NotificationFeedbackHost(
+                        child: GlobalFocusUtils(child: child!),
+                      ),
                     );
 
                     // 6. Sử dụng innerContext để gọi hàm .of() an toàn
-                    if (ResponsiveBreakpoints.of(innerContext).equals('NARROW_MOBILE')) {
+                    if (ResponsiveBreakpoints.of(
+                      innerContext,
+                    ).equals('NARROW_MOBILE')) {
                       return ResponsiveScaledBox(
-                        width: 360, // Auto scale-down cho các máy có width < 360px
+                        width:
+                            360, // Auto scale-down cho các máy có width < 360px
                         child: wrapper,
                       );
                     }
-                    
+
                     return wrapper;
                   },
                 ),
               );
             },
           );
-        }
+        },
       ),
     );
   }
@@ -199,7 +193,8 @@ class GlobalNotificationWrapper extends StatefulWidget {
   const GlobalNotificationWrapper({super.key, required this.child});
 
   @override
-  State<GlobalNotificationWrapper> createState() => _GlobalNotificationWrapperState();
+  State<GlobalNotificationWrapper> createState() =>
+      _GlobalNotificationWrapperState();
 }
 
 class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
@@ -218,7 +213,11 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
       _isInitialized = true;
       final profile = context.read<ProfileCubit>().state.userProfile;
       final profileLevel = RewardXpProgress.at(profile.experiencePoints).$1;
-      final gamificationLevel = context.read<GamificationCubit>().state.stats.level;
+      final gamificationLevel = context
+          .read<GamificationCubit>()
+          .state
+          .stats
+          .level;
       _lastKnownLevel = math.max(profileLevel, gamificationLevel);
       _lastKnownRankId = profile.activeRankId;
     }
@@ -268,12 +267,18 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
 
     final profile = context.read<ProfileCubit>().state.userProfile;
     final profileLevel = RewardXpProgress.at(profile.experiencePoints).$1;
-    final gamificationLevel = context.read<GamificationCubit>().state.stats.level;
+    final gamificationLevel = context
+        .read<GamificationCubit>()
+        .state
+        .stats
+        .level;
     final currentLevel = math.max(profileLevel, gamificationLevel);
     final currentRankId = profile.activeRankId;
 
-    final handledThrough = NotificationCoordinator.instance?.levelHandledThrough ?? 0;
-    final hasLevelUp = currentLevel > baseLevel && currentLevel > handledThrough;
+    final handledThrough =
+        NotificationCoordinator.instance?.levelHandledThrough ?? 0;
+    final hasLevelUp =
+        currentLevel > baseLevel && currentLevel > handledThrough;
     final hasRankUp = currentRankId > baseRankId;
 
     _lastKnownLevel = currentLevel;
@@ -281,9 +286,11 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
 
     String currentRoute = '';
     try {
-      currentRoute = AppRouter.router.routeInformationProvider.value.uri.toString();
+      currentRoute = AppRouter.router.routeInformationProvider.value.uri
+          .toString();
     } catch (_) {}
-    if (currentRoute.contains('workout_rewards') || AppRouter.isTourActive.value) {
+    if (currentRoute.contains('workout_rewards') ||
+        AppRouter.isTourActive.value) {
       return;
     }
 
@@ -295,15 +302,9 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
         newRankId: currentRankId,
       );
     } else if (hasLevelUp) {
-      _showLevelUpNotification(
-        oldLevel: baseLevel,
-        newLevel: currentLevel,
-      );
+      _showLevelUpNotification(oldLevel: baseLevel, newLevel: currentLevel);
     } else if (hasRankUp) {
-      _showRankUpNotification(
-        oldRankId: baseRankId,
-        newRankId: currentRankId,
-      );
+      _showRankUpNotification(oldRankId: baseRankId, newRankId: currentRankId);
     }
   }
 
@@ -325,7 +326,9 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
     required int oldRankId,
     required int newRankId,
   }) {
-    final rootContext = AppRouter.router.routerDelegate.navigatorKey.currentContext ?? (mounted ? context : null);
+    final rootContext =
+        AppRouter.router.routerDelegate.navigatorKey.currentContext ??
+        (mounted ? context : null);
     if (rootContext == null) return;
 
     final theme = Theme.of(rootContext);
@@ -336,7 +339,8 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
     final oldRankName = t.translateDynamic(oldRank.nameKey);
     final accentColor = Color(newRank.colorHex);
 
-    final title = '${t.gamification.msg_level_up_base} & ${t.gamification.msg_rank_up}';
+    final title =
+        '${t.gamification.msg_level_up_base} & ${t.gamification.msg_rank_up}';
     final levelText = 'Lv. $oldLevel ➔ $newLevel';
     final rankText = '$oldRankName ➔ $newRankName';
 
@@ -425,7 +429,9 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
     required int oldLevel,
     required int newLevel,
   }) {
-    final rootContext = AppRouter.router.routerDelegate.navigatorKey.currentContext ?? (mounted ? context : null);
+    final rootContext =
+        AppRouter.router.routerDelegate.navigatorKey.currentContext ??
+        (mounted ? context : null);
     if (rootContext == null) return;
 
     final theme = Theme.of(rootContext);
@@ -450,11 +456,7 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
             width: 1.2,
           ),
         ),
-        child: Icon(
-          Icons.trending_up_rounded,
-          color: accentColor,
-          size: 22,
-        ),
+        child: Icon(Icons.trending_up_rounded, color: accentColor, size: 22),
       ),
       customBody: Column(
         mainAxisSize: MainAxisSize.min,
@@ -487,7 +489,9 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
     required int oldRankId,
     required int newRankId,
   }) {
-    final rootContext = AppRouter.router.routerDelegate.navigatorKey.currentContext ?? (mounted ? context : null);
+    final rootContext =
+        AppRouter.router.routerDelegate.navigatorKey.currentContext ??
+        (mounted ? context : null);
     if (rootContext == null) return;
 
     final theme = Theme.of(rootContext);
@@ -559,13 +563,17 @@ class _GlobalNotificationWrapperState extends State<GlobalNotificationWrapper> {
     return MultiBlocListener(
       listeners: [
         BlocListener<GamificationCubit, GamificationState>(
-          listenWhen: (previous, current) => previous.stats.level != current.stats.level,
-          listener: (context, state) => _onGamificationChanged(state.stats.level),
+          listenWhen: (previous, current) =>
+              previous.stats.level != current.stats.level,
+          listener: (context, state) =>
+              _onGamificationChanged(state.stats.level),
         ),
         BlocListener<ProfileCubit, ProfileState>(
           listenWhen: (previous, current) =>
-              previous.userProfile.activeRankId != current.userProfile.activeRankId ||
-              previous.userProfile.experiencePoints != current.userProfile.experiencePoints,
+              previous.userProfile.activeRankId !=
+                  current.userProfile.activeRankId ||
+              previous.userProfile.experiencePoints !=
+                  current.userProfile.experiencePoints,
           listener: (context, state) => _onProfileChanged(
             state.userProfile.activeRankId,
             RewardXpProgress.at(state.userProfile.experiencePoints).$1,

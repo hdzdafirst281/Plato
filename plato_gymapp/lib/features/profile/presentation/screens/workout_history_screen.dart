@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui show TextDirection;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,48 +73,6 @@ String workoutHistoryCardHeader(
   };
 }
 
-List<String> _workoutHistoryCardDetailLines(
-  WorkoutSession session,
-  WorkoutHistoryGrouping grouping,
-  MeasurementFormatter units,
-  String locale,
-) {
-  if (grouping == WorkoutHistoryGrouping.year) return const [];
-  final date = resolveWorkoutSessionStartTime(session);
-  final exerciseCount = session.exercises.length;
-  final exerciseCountLabel = '$exerciseCount ${locale == 'vi' ? 'bài' : 'ex'}';
-  if (grouping == WorkoutHistoryGrouping.month) {
-    return [
-      [
-        if (workoutSessionHasSpecificTime(date))
-          DateFormat.Hm(locale).format(date),
-        exerciseCountLabel,
-      ].join(' • '),
-    ];
-  }
-
-  final volumeOrSets = session.totalVolume > 0
-      ? units.formatWeight(session.totalVolume)
-      : t.profile.fmt_history_sets(arg1: session.totalSets.toString());
-  final values = [
-    volumeOrSets,
-    exerciseCountLabel,
-    _formatDuration(session.totalDurationSeconds),
-    if (session.prCount > 0) session.prCount.toString(),
-  ].join(' • ');
-  final exerciseNames = session.exercises
-      .take(3)
-      .map((item) => t.translateDynamic(item.exercise.name).toString())
-      .toList();
-  final remainingExercises = exerciseCount - exerciseNames.length;
-  final preview = [
-    ...exerciseNames,
-    if (remainingExercises > 0)
-      t.profile.fmt_history_more_exercises(arg1: remainingExercises.toString()),
-  ].join(' • ');
-  return [values, if (preview.isNotEmpty) preview];
-}
-
 Map<DateTime, List<WorkoutSession>> groupWorkoutHistory(
   List<WorkoutSession> history,
   WorkoutHistoryGrouping grouping,
@@ -174,19 +131,25 @@ double workoutHistoryOffsetForAnchor({
       .toDouble();
 }
 
-const workoutHistoryPinchTravel = 0.6;
+// log(1.6) / log(2) retains about 68% of the previous gesture gain.
+const workoutHistoryPinchTravel = 1.0;
 
-double workoutHistoryPinchProgress(double scale) {
-  final progress = ((scale - 1).abs() / workoutHistoryPinchTravel)
-      .clamp(0.0, 1.0)
-      .toDouble();
-  return progress >= 1 - 1e-9 ? 1 : progress;
-}
+double workoutHistoryPinchLevel(
+  WorkoutHistoryGrouping startGrouping,
+  double scale,
+) =>
+    (startGrouping.index -
+            math.log(scale) / math.log(1 + workoutHistoryPinchTravel))
+        .clamp(
+          math.max(0.0, startGrouping.index - 1.0),
+          math.min(
+            WorkoutHistoryGrouping.values.length - 1.0,
+            startGrouping.index + 1.0,
+          ),
+        )
+        .toDouble();
 
-double workoutHistoryTargetReveal(double progress) {
-  final value = ((progress - 0.92) / 0.08).clamp(0.0, 1.0).toDouble();
-  return value * value * (3 - 2 * value);
-}
+double workoutHistoryTargetReveal(double progress) => progress >= 1 ? 1 : 0;
 
 double workoutHistoryHeaderSlideProgress(double progress) {
   final value = progress.clamp(0.0, 1.0).toDouble();
@@ -227,18 +190,9 @@ Rect workoutHistoryMorphRect(Rect from, Rect to, double progress) =>
 
 class _HistoryCardGeometry {
   final Rect rect;
-  final String header;
-  final String name;
-  final List<String> details;
-  final bool hasPR;
+  final WorkoutSession session;
 
-  const _HistoryCardGeometry({
-    required this.rect,
-    required this.header,
-    required this.name,
-    required this.details,
-    required this.hasPR,
-  });
+  const _HistoryCardGeometry({required this.rect, required this.session});
 }
 
 class _HistorySessionAnchor {
@@ -279,520 +233,194 @@ class _HistoryGeometry {
   });
 }
 
-class _HistoryMorphPainter extends CustomPainter {
+class _HistoryMorph extends StatelessWidget {
   final _HistoryGeometry from;
   final _HistoryGeometry to;
   final double progress;
-  final double fromScale;
-  final Alignment focalAlignment;
-  final Color surfaceColor;
-  final Color outlineColor;
-  final Color primaryColor;
-  final Color tertiaryColor;
-  final Color textColor;
-  final Color detailColor;
-  final Color goldColor;
-  final TextStyle periodTextStyle;
+  final MeasurementFormatter units;
+  final String locale;
+  final bool isTablet;
+  final Animation<double> marqueeAnimation;
 
-  const _HistoryMorphPainter({
+  const _HistoryMorph({
+    super.key,
     required this.from,
     required this.to,
     required this.progress,
-    required this.fromScale,
-    required this.focalAlignment,
-    required this.surfaceColor,
-    required this.outlineColor,
-    required this.primaryColor,
-    required this.tertiaryColor,
-    required this.textColor,
-    required this.detailColor,
-    required this.goldColor,
-    required this.periodTextStyle,
+    required this.units,
+    required this.locale,
+    required this.isTablet,
+    required this.marqueeAnimation,
   });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final viewport = Offset.zero & size;
-    final focalPoint = focalAlignment.withinRect(viewport);
-    final settledScale = fromScale + (1 - fromScale) * progress;
-    final fromBounds = _scaleRect(viewport, focalPoint, settledScale);
-    final overlayOpacity = 1 - workoutHistoryTargetReveal(progress);
-
-    _drawCards(canvas, fromBounds, viewport, overlayOpacity);
-    _drawPeriods(canvas, fromBounds, viewport, overlayOpacity);
-  }
-
-  void _drawCards(
-    Canvas canvas,
-    Rect fromBounds,
-    Rect toBounds,
-    double overlayOpacity,
-  ) {
-    final ids = <String>{...from.cards.keys, ...to.cards.keys};
-    for (final id in ids) {
-      final oldCard = from.cards[id];
-      final newCard = to.cards[id];
-      if (oldCard != null && newCard != null) {
-        final oldRect = _mapRect(oldCard.rect, from.logicalSize, fromBounds);
-        final newRect = _mapRect(newCard.rect, to.logicalSize, toBounds);
-        _drawCard(
-          canvas,
-          workoutHistoryMorphRect(oldRect, newRect, progress),
-          oldCard,
-          newCard,
-          progress,
-          oldCard.hasPR || newCard.hasPR,
-          overlayOpacity,
+  Widget build(BuildContext context) {
+    if (progress >= 1) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = Offset.zero & constraints.biggest;
+        Rect mapRect(Rect rect, Size source) => Rect.fromLTWH(
+          rect.left / source.width * viewport.width,
+          rect.top / source.height * viewport.height,
+          rect.width / source.width * viewport.width,
+          rect.height / source.height * viewport.height,
         );
-      } else if (oldCard != null) {
-        _drawCard(
-          canvas,
-          _mapRect(oldCard.rect, from.logicalSize, fromBounds),
-          oldCard,
-          oldCard,
-          0,
-          oldCard.hasPR,
-          (1 - progress) * overlayOpacity,
+        final anchorId = workoutHistoryLeadingSessionId({
+          for (final entry in from.cards.entries)
+            if (to.cards.containsKey(entry.key)) entry.key: entry.value.rect,
+        }, from.logicalSize);
+        final oldAnchor = anchorId == null
+            ? null
+            : mapRect(from.cards[anchorId]!.rect, from.logicalSize);
+        final newAnchor = anchorId == null
+            ? null
+            : mapRect(to.cards[anchorId]!.rect, to.logicalSize);
+        Rect projectRect(Rect rect, Rect? source, Rect? target) {
+          if (source == null || target == null) return rect;
+          final scaleX = target.width / source.width;
+          final scaleY = target.height / source.height;
+          final projected = Rect.fromLTWH(
+            target.left + (rect.left - source.left) * scaleX,
+            target.top + (rect.top - source.top) * scaleY,
+            rect.width * scaleX,
+            rect.height * scaleY,
+          );
+          final beforeAnchor =
+              rect.top < source.top ||
+              (rect.top == source.top && rect.left < source.left);
+          // A card absent from this viewport must enter from beyond its edge.
+          return projected.shift(
+            Offset(
+              0,
+              beforeAnchor
+                  ? math.min(0.0, -projected.bottom)
+                  : math.max(0.0, viewport.height - projected.top),
+            ),
+          );
+        }
+
+        final children = <Widget>[];
+        final contentProgress = workoutHistoryHeaderSlideProgress(progress);
+        final sourceOpacity = 1 - contentProgress;
+        final targetOpacity = contentProgress;
+        final density =
+            from.grouping.index +
+            (to.grouping.index - from.grouping.index) * contentProgress;
+        final grouping = progress < 0.5 ? from.grouping : to.grouping;
+        final detailOpacity = AlwaysStoppedAnimation<double>(
+          from.grouping == to.grouping ? 1 : (2 * progress - 1).abs(),
         );
-      } else if (newCard != null) {
-        _drawCard(
-          canvas,
-          _mapRect(newCard.rect, to.logicalSize, toBounds),
-          newCard,
-          newCard,
-          1,
-          newCard.hasPR,
-          progress * overlayOpacity,
-        );
-      }
-    }
-  }
 
-  void _drawCard(
-    Canvas canvas,
-    Rect rect,
-    _HistoryCardGeometry fromCard,
-    _HistoryCardGeometry toCard,
-    double contentProgress,
-    bool hasPR,
-    double opacity,
-  ) {
-    if (opacity <= 0 || rect.isEmpty) return;
-    final layoutProgress = workoutHistoryHeaderSlideProgress(contentProgress);
-    double modeValue(
-      WorkoutHistoryGrouping grouping, {
-      required double day,
-      required double month,
-      required double year,
-    }) => switch (grouping) {
-      WorkoutHistoryGrouping.day => day,
-      WorkoutHistoryGrouping.month => month,
-      WorkoutHistoryGrouping.year => year,
-    };
-    double morphValue(double fromValue, double toValue) =>
-        fromValue + (toValue - fromValue) * layoutProgress;
-
-    final radius = morphValue(
-      modeValue(from.grouping, day: 18, month: 16, year: 12),
-      modeValue(to.grouping, day: 18, month: 16, year: 12),
-    );
-    const padding = 10.0;
-    final headerSize = morphValue(
-      modeValue(from.grouping, day: 15, month: 18, year: 12),
-      modeValue(to.grouping, day: 15, month: 18, year: 12),
-    );
-    final nameSize = morphValue(
-      modeValue(from.grouping, day: 16, month: 12, year: 11),
-      modeValue(to.grouping, day: 16, month: 12, year: 11),
-    );
-    final headerGap = morphValue(
-      modeValue(from.grouping, day: 6, month: 6, year: 4),
-      modeValue(to.grouping, day: 6, month: 6, year: 4),
-    );
-    final nameTop = rect.top + padding + headerSize * 1.2 + headerGap;
-    final cardColor = hasPR
-        ? Color.lerp(surfaceColor, goldColor, 0.08)!
-        : surfaceColor;
-    final borderColor = hasPR ? goldColor : outlineColor;
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
-      Paint()..color = cardColor.withValues(alpha: opacity),
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
-      Paint()
-        ..color = borderColor.withValues(alpha: opacity * (hasPR ? 0.55 : 0.35))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = hasPR ? 1.5 : 1,
-    );
-
-    void paintText(
-      String value,
-      Offset offset,
-      TextStyle style,
-      double textOpacity,
-    ) {
-      if (textOpacity <= 0) return;
-      final painter =
-          TextPainter(
-            text: TextSpan(
-              text: value,
-              style: style.copyWith(
-                color: style.color?.withValues(alpha: opacity * textOpacity),
+        void addCard(
+          String id,
+          _HistoryCardGeometry card,
+          Rect rect,
+          WorkoutHistoryGrouping grouping,
+          double opacity, {
+          double? density,
+          Animation<double>? details,
+        }) {
+          if (opacity <= 0) return;
+          children.add(
+            Positioned.fromRect(
+              key: ValueKey('history-morph-card-$id'),
+              rect: rect,
+              child: Opacity(
+                opacity: opacity,
+                child: RepaintBoundary(
+                  child: _WorkoutHistoryCard(
+                    session: card.session,
+                    grouping: grouping,
+                    density: density,
+                    units: units,
+                    locale: locale,
+                    isTablet: isTablet,
+                    marqueeAnimation: marqueeAnimation,
+                    detailOpacity: details ?? const AlwaysStoppedAnimation(1),
+                    onTap: () {},
+                  ),
+                ),
               ),
             ),
-            maxLines: 1,
-            ellipsis: '…',
-            textDirection: ui.TextDirection.ltr,
-          )..layout(
-            maxWidth: (rect.width - padding * 2).clamp(0.0, double.infinity),
           );
-      painter.paint(canvas, offset);
-    }
-
-    final headerStyle = TextStyle(
-      color: primaryColor,
-      fontSize: headerSize,
-      fontWeight: FontWeight.w900,
-    );
-    if (fromCard.header == toCard.header) {
-      paintText(
-        fromCard.header,
-        rect.topLeft + Offset(padding, padding),
-        headerStyle,
-        1,
-      );
-    } else {
-      paintText(
-        fromCard.header,
-        rect.topLeft + Offset(padding, padding),
-        headerStyle,
-        1 - contentProgress,
-      );
-      paintText(
-        toCard.header,
-        rect.topLeft + Offset(padding, padding),
-        headerStyle,
-        contentProgress,
-      );
-    }
-    paintText(
-      toCard.name,
-      Offset(rect.left + padding, nameTop),
-      TextStyle(
-        color: textColor,
-        fontSize: nameSize,
-        fontWeight: FontWeight.w900,
-      ),
-      1,
-    );
-
-    final detailSize = morphValue(
-      modeValue(from.grouping, day: 11, month: 10, year: 10),
-      modeValue(to.grouping, day: 11, month: 10, year: 10),
-    );
-    final lineHeight = detailSize * 1.35;
-    final detailProgress = workoutHistoryHeaderSlideProgress(contentProgress);
-    final defaultDetailsTop = nameTop + nameSize * 1.2 + 10;
-
-    double detailsTopFor(WorkoutHistoryGrouping grouping, int lineCount) =>
-        grouping == WorkoutHistoryGrouping.month
-        ? rect.bottom - padding - lineHeight * math.max(1, lineCount)
-        : defaultDetailsTop;
-
-    final fromDetailsTop = detailsTopFor(
-      from.grouping,
-      fromCard.details.length,
-    );
-    final toDetailsTop = detailsTopFor(to.grouping, toCard.details.length);
-    final detailsTop =
-        fromDetailsTop + (toDetailsTop - fromDetailsTop) * detailProgress;
-    final detailsRect = Rect.fromLTRB(
-      rect.left + padding,
-      detailsTop,
-      rect.right - padding,
-      rect.bottom - padding,
-    );
-    if (!detailsRect.isEmpty) {
-      final lineCount = math.max(
-        fromCard.details.length,
-        toCard.details.length,
-      );
-
-      void paintDetail(String value, int line, double dy, double textOpacity) {
-        if (value.isEmpty || textOpacity <= 0) return;
-        paintText(
-          value,
-          Offset(detailsRect.left, detailsRect.top + lineHeight * line + dy),
-          TextStyle(
-            color: detailColor,
-            fontSize: detailSize,
-            fontWeight: FontWeight.w600,
-          ),
-          textOpacity,
-        );
-      }
-
-      canvas.save();
-      canvas.clipRect(detailsRect);
-      for (var line = 0; line < lineCount; line++) {
-        final oldValue = line < fromCard.details.length
-            ? fromCard.details[line]
-            : '';
-        final newValue = line < toCard.details.length
-            ? toCard.details[line]
-            : '';
-        if (oldValue == newValue) {
-          paintDetail(oldValue, line, 0, 1);
-          continue;
         }
-        paintDetail(
-          oldValue,
-          line,
-          -lineHeight * detailProgress,
-          1 - detailProgress,
-        );
-        paintDetail(
-          newValue,
-          line,
-          lineHeight * (1 - detailProgress),
-          detailProgress,
-        );
-      }
-      canvas.restore();
-    }
-  }
 
-  void _drawPeriods(
-    Canvas canvas,
-    Rect fromBounds,
-    Rect toBounds,
-    double overlayOpacity,
-  ) {
-    final ids = <String>{...from.periods.keys, ...to.periods.keys};
-    for (final id in ids) {
-      final oldPeriod = from.periods[id];
-      final newPeriod = to.periods[id];
-      if (oldPeriod != null && newPeriod != null) {
-        final oldRect = _mapRect(oldPeriod.rect, from.logicalSize, fromBounds);
-        final newRect = _mapRect(newPeriod.rect, to.logicalSize, toBounds);
-        final rect = workoutHistoryMorphRect(oldRect, newRect, progress);
-        _drawPeriodHeader(
-          canvas,
-          rect,
-          oldPeriod.label,
-          newPeriod.label,
-          oldPeriod.subtitle,
-          newPeriod.subtitle,
-          progress,
-          overlayOpacity,
-        );
-      } else if (oldPeriod != null) {
-        final rect = _mapRect(oldPeriod.rect, from.logicalSize, fromBounds);
-        _drawPeriodHeader(
-          canvas,
-          rect,
-          oldPeriod.label,
-          oldPeriod.label,
-          oldPeriod.subtitle,
-          oldPeriod.subtitle,
-          0,
-          (1 - progress) * overlayOpacity,
-        );
-      } else if (newPeriod != null) {
-        final rect = _mapRect(newPeriod.rect, to.logicalSize, toBounds);
-        _drawPeriodHeader(
-          canvas,
-          rect,
-          newPeriod.label,
-          newPeriod.label,
-          newPeriod.subtitle,
-          newPeriod.subtitle,
-          1,
-          progress * overlayOpacity,
-        );
-      }
-    }
-  }
+        for (final id in {...from.cards.keys, ...to.cards.keys}) {
+          final oldCard = from.cards[id];
+          final newCard = to.cards[id];
+          final oldRect = oldCard == null
+              ? projectRect(
+                  mapRect(newCard!.rect, to.logicalSize),
+                  newAnchor,
+                  oldAnchor,
+                )
+              : mapRect(oldCard.rect, from.logicalSize);
+          final newRect = newCard == null
+              ? projectRect(oldRect, oldAnchor, newAnchor)
+              : mapRect(newCard.rect, to.logicalSize);
+          addCard(
+            id,
+            newCard ?? oldCard!,
+            workoutHistoryMorphRect(oldRect, newRect, progress),
+            grouping,
+            oldCard != null && newCard != null
+                ? 1
+                : oldCard != null
+                ? sourceOpacity
+                : targetOpacity,
+            density: density,
+            details: detailOpacity,
+          );
+        }
 
-  void _drawPeriodHeader(
-    Canvas canvas,
-    Rect rect,
-    String fromLabel,
-    String toLabel,
-    String? fromSubtitle,
-    String? toSubtitle,
-    double labelProgress,
-    double opacity,
-  ) {
-    if (opacity <= 0 || rect.isEmpty) return;
-    final rowHeight = math.max(34.0, rect.height - 26);
-    final rowTop = rect.top + 16;
-    final barRect = Rect.fromLTWH(
-      rect.left + 4,
-      rowTop + (rowHeight - 34) / 2,
-      4,
-      34,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(barRect, const Radius.circular(999)),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            primaryColor.withValues(alpha: opacity),
-            tertiaryColor.withValues(alpha: opacity),
-          ],
-        ).createShader(barRect),
-    );
-
-    TextPainter subtitlePainter(String value, double textOpacity) =>
-        TextPainter(
-          text: TextSpan(
-            text: value,
-            style: TextStyle(
-              color: detailColor.withValues(alpha: opacity * textOpacity),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+        for (final id in {...from.periods.keys, ...to.periods.keys}) {
+          final oldPeriod = from.periods[id];
+          final newPeriod = to.periods[id];
+          final shared = oldPeriod != null && newPeriod != null;
+          final period = shared
+              ? (progress < 0.5 ? oldPeriod : newPeriod)
+              : (oldPeriod ?? newPeriod);
+          if (period == null) continue;
+          final rect = shared
+              ? workoutHistoryMorphRect(
+                  mapRect(oldPeriod.rect, from.logicalSize),
+                  mapRect(newPeriod.rect, to.logicalSize),
+                  progress,
+                )
+              : mapRect(
+                  period.rect,
+                  oldPeriod != null ? from.logicalSize : to.logicalSize,
+                );
+          final opacity = shared
+              ? (oldPeriod.label == newPeriod.label &&
+                        oldPeriod.subtitle == newPeriod.subtitle
+                    ? 1.0
+                    : (2 * progress - 1).abs())
+              : oldPeriod != null
+              ? 1 - workoutHistoryHeaderSlideProgress(progress * 2)
+              : workoutHistoryHeaderSlideProgress((progress - 0.5) * 2);
+          if (opacity <= 0) continue;
+          children.add(
+            Positioned.fromRect(
+              key: ValueKey('history-morph-period-$id'),
+              rect: rect,
+              child: ClipRect(
+                child: Opacity(
+                  opacity: opacity,
+                  child: _PeriodHeader(
+                    label: period.label,
+                    subtitle: period.subtitle,
+                    detailOpacity: const AlwaysStoppedAnimation(1),
+                  ),
+                ),
+              ),
             ),
-          ),
-          maxLines: 1,
-          ellipsis: '…',
-          textDirection: ui.TextDirection.ltr,
-        )..layout(maxWidth: rect.width * 0.42);
-
-    final fromSubtitleWidth = fromSubtitle == null
-        ? 0.0
-        : subtitlePainter(fromSubtitle, 1).width;
-    final toSubtitleWidth = toSubtitle == null
-        ? 0.0
-        : subtitlePainter(toSubtitle, 1).width;
-    final subtitleWidth = math.max(fromSubtitleWidth, toSubtitleWidth);
-    final labelLeft = barRect.right + 10;
-    final fullLabelWidth = (rect.right - 4 - labelLeft).clamp(
-      0.0,
-      double.infinity,
-    );
-    final fromLabelWidth =
-        (fullLabelWidth - (fromSubtitleWidth > 0 ? fromSubtitleWidth + 8 : 0))
-            .clamp(0.0, double.infinity);
-    final toLabelWidth =
-        (fullLabelWidth - (toSubtitleWidth > 0 ? toSubtitleWidth + 8 : 0))
-            .clamp(0.0, double.infinity);
-    final labelRect = Rect.fromLTRB(
-      labelLeft,
-      rowTop,
-      rect.right - 4,
-      rowTop + rowHeight,
-    );
-    if (labelRect.isEmpty) return;
-
-    void paintLabel(String label, double dy, double maxWidth) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: periodTextStyle.copyWith(
-            color: textColor.withValues(alpha: opacity),
-          ),
-        ),
-        maxLines: 2,
-        ellipsis: '…',
-        textDirection: ui.TextDirection.ltr,
-      )..layout(maxWidth: maxWidth);
-      painter.paint(
-        canvas,
-        Offset(
-          labelRect.left,
-          labelRect.top + (labelRect.height - painter.height) / 2 + dy,
-        ),
-      );
-    }
-
-    canvas.save();
-    canvas.clipRect(labelRect);
-    if (fromLabel == toLabel) {
-      final slide = workoutHistoryHeaderSlideProgress(labelProgress);
-      paintLabel(
-        fromLabel,
-        0,
-        fromLabelWidth + (toLabelWidth - fromLabelWidth) * slide,
-      );
-    } else {
-      final slide = workoutHistoryHeaderSlideProgress(labelProgress);
-      final direction = to.grouping.index > from.grouping.index ? -1.0 : 1.0;
-      paintLabel(fromLabel, direction * rowHeight * slide, fromLabelWidth);
-      paintLabel(toLabel, -direction * rowHeight * (1 - slide), toLabelWidth);
-    }
-    canvas.restore();
-
-    if (subtitleWidth <= 0) return;
-    final subtitleRect = Rect.fromLTWH(
-      rect.right - 4 - subtitleWidth,
-      rowTop,
-      subtitleWidth,
-      rowHeight,
-    );
-
-    void paintSubtitle(String? value, double dy, double textOpacity) {
-      if (value == null || textOpacity <= 0) return;
-      final painter = subtitlePainter(value, textOpacity);
-      painter.paint(
-        canvas,
-        Offset(
-          subtitleRect.right - painter.width,
-          subtitleRect.top + (subtitleRect.height - painter.height) / 2 + dy,
-        ),
-      );
-    }
-
-    canvas.save();
-    canvas.clipRect(subtitleRect);
-    if (fromSubtitle == toSubtitle) {
-      paintSubtitle(fromSubtitle, 0, 1);
-    } else {
-      final slide = workoutHistoryHeaderSlideProgress(labelProgress);
-      final direction = to.grouping.index > from.grouping.index ? -1.0 : 1.0;
-      paintSubtitle(fromSubtitle, direction * rowHeight * slide, 1 - slide);
-      paintSubtitle(toSubtitle, -direction * rowHeight * (1 - slide), slide);
-    }
-    canvas.restore();
-  }
-
-  Rect _mapRect(Rect rect, Size sourceSize, Rect destination) {
-    final scaleX = destination.width / sourceSize.width;
-    final scaleY = destination.height / sourceSize.height;
-    return Rect.fromLTRB(
-      destination.left + rect.left * scaleX,
-      destination.top + rect.top * scaleY,
-      destination.left + rect.right * scaleX,
-      destination.top + rect.bottom * scaleY,
+          );
+        }
+        return ExcludeSemantics(child: Stack(children: children));
+      },
     );
   }
-
-  Rect _scaleRect(Rect rect, Offset focalPoint, double scale) =>
-      Rect.fromCenter(
-        center: focalPoint + (rect.center - focalPoint) * scale,
-        width: rect.width * scale,
-        height: rect.height * scale,
-      );
-
-  @override
-  bool shouldRepaint(covariant _HistoryMorphPainter oldDelegate) =>
-      oldDelegate.from != from ||
-      oldDelegate.to != to ||
-      oldDelegate.progress != progress ||
-      oldDelegate.fromScale != fromScale ||
-      oldDelegate.focalAlignment != focalAlignment ||
-      oldDelegate.surfaceColor != surfaceColor ||
-      oldDelegate.outlineColor != outlineColor ||
-      oldDelegate.primaryColor != primaryColor ||
-      oldDelegate.tertiaryColor != tertiaryColor ||
-      oldDelegate.textColor != textColor ||
-      oldDelegate.detailColor != detailColor ||
-      oldDelegate.goldColor != goldColor ||
-      oldDelegate.periodTextStyle != periodTextStyle;
 }
 
 class WorkoutHistoryScreen extends StatefulWidget {
@@ -807,7 +435,6 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
   late final AnimationController _marqueeAnimation;
   late final AnimationController _zoomAnimation;
   late final AnimationController _detailAnimation;
-  Animation<double> _contentScale = const AlwaysStoppedAnimation(1);
   WorkoutHistoryGrouping _grouping = WorkoutHistoryGrouping.day;
   List<WorkoutSession>? _lastHistory;
   List<WorkoutSession> _sortedHistory = [];
@@ -822,7 +449,6 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
   int _groupingChangeToken = 0;
   _HistoryGeometry? _transitionFrom;
   _HistoryGeometry? _transitionTo;
-  double _transitionStartScale = 1;
 
   @override
   void initState() {
@@ -845,18 +471,15 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
 
   final Map<int, Offset> _touchPoints = {};
   double? _pinchStartDistance;
+  WorkoutHistoryGrouping? _pinchStartGrouping;
+  double _pinchLevel = 0;
   bool _isPinching = false;
-  double _pinchBaseScale = 1;
-  double _gestureScale = 1;
-  Alignment _gestureAlignment = Alignment.center;
-  final ValueNotifier<int> _pinchVisualTick = ValueNotifier(0);
   WorkoutHistoryGrouping? _pinchSourceGrouping;
   WorkoutHistoryGrouping? _pinchTargetGrouping;
   _HistoryGeometry? _pinchSourceGeometry;
   _HistorySessionAnchor? _pinchAnchor;
   double _pinchProgress = 0;
   bool _pinchTargetReached = false;
-  bool _pinchStepCompleted = false;
   bool _pinchTransitionReady = false;
   bool _pinchReleased = false;
   bool _isFinishingPinch = false;
@@ -864,15 +487,26 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
 
   Future<void> _refresh() => SyncManager.syncNow();
 
+  WorkoutHistoryGrouping get _displayGrouping {
+    if (_pinchStartGrouping == null) return _grouping;
+    return WorkoutHistoryGrouping.values[_pinchLevel.round()];
+  }
+
+  double get _interactiveProgress => GymMotion.reduceMotion(context)
+      ? (_displayGrouping == _pinchTargetGrouping ? 1 : 0)
+      : _pinchProgress;
+
   void _selectGrouping(WorkoutHistoryGrouping grouping) {
-    _gestureAlignment = Alignment.center;
+    if (_isPinching) return;
     unawaited(_changeGrouping(grouping));
   }
 
-  Future<void> _changeGrouping(
-    WorkoutHistoryGrouping grouping, {
-    double? gestureScale,
-  }) async {
+  void _openSession(String id) {
+    if (_isPinching || _isChangingGrouping) return;
+    context.push('/workout/workout_detail/$id');
+  }
+
+  Future<void> _changeGrouping(WorkoutHistoryGrouping grouping) async {
     if (grouping == _grouping || _isChangingGrouping) return;
     final anchor = _leadingSessionAnchor();
     final anchorId = anchor?.id;
@@ -889,13 +523,11 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
       _isChangingGrouping = true;
       _transitionFrom = fromGeometry;
       _transitionTo = null;
-      _transitionStartScale = gestureScale ?? 1;
       _grouping = grouping;
       _isPinching = false;
       _detailAnimation.value = 1;
       _zoomAnimation.duration = GymMotion.screen;
       _zoomAnimation.value = reduceMotion ? 1 : 0;
-      _contentScale = const AlwaysStoppedAnimation(1);
     });
     if (!await _positionGrouping(anchor, anchorIndex, token)) return;
 
@@ -914,18 +546,11 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
       _transitionFrom = null;
       _transitionTo = null;
       _isChangingGrouping = false;
-      _pinchBaseScale = 1;
-      _gestureScale = 1;
-      _contentScale = const AlwaysStoppedAnimation(1);
     });
     if (resumeMarquee) _marqueeAnimation.repeat();
   }
 
-  Future<void> _prepareInteractivePinch(
-    WorkoutHistoryGrouping target,
-    double visualScale,
-  ) async {
-    if (_pinchTargetGrouping != null || _isChangingGrouping) return;
+  Future<void> _prepareInteractivePinch(WorkoutHistoryGrouping target) async {
     final sourceGeometry = _pinchSourceGeometry;
     final anchor = _pinchAnchor;
     if (sourceGeometry == null) return;
@@ -940,14 +565,13 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
     if (marqueeWasAnimating) _marqueeAnimation.stop();
 
     setState(() {
+      _pinchTransitionReady = false;
       _isChangingGrouping = true;
       _transitionFrom = sourceGeometry;
       _transitionTo = null;
-      _transitionStartScale = visualScale;
       _grouping = target;
       _zoomAnimation.duration = GymMotion.screen;
       _zoomAnimation.value = 0;
-      _contentScale = const AlwaysStoppedAnimation(1);
     });
 
     if (!await _positionGrouping(anchor, anchorIndex, token)) return;
@@ -960,65 +584,68 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
       _transitionTo = targetGeometry;
       _pinchTransitionReady = true;
       _detailAnimation.value = 1;
-      _zoomAnimation.value = _pinchProgress;
+      _zoomAnimation.value = _interactiveProgress;
     });
     if (_pinchReleased) {
       unawaited(_finishInteractivePinch());
-    } else if (_pinchTargetReached) {
-      _continueInteractivePinch();
     }
   }
 
-  void _continueInteractivePinch() {
-    final settledGeometry = _transitionTo;
-    if (!_pinchTransitionReady ||
-        !_pinchTargetReached ||
-        settledGeometry == null ||
-        _touchPoints.length != 2) {
-      return;
+  void _updateInteractivePinch() {
+    final source = _pinchSourceGrouping;
+    if (source == null) return;
+    final target = _pinchTargetGrouping;
+    if (target != null) {
+      // Keep the original pair reversible until the fingers lift.
+      _pinchLevel = _pinchLevel
+          .clamp(
+            math.min(source.index, target.index).toDouble(),
+            math.max(source.index, target.index).toDouble(),
+          )
+          .toDouble();
     }
+    final distance = _pinchLevel - source.index;
+    _pinchProgress = distance.abs().clamp(0.0, 1.0);
+    _pinchTargetReached = _pinchProgress >= 1 - 1e-9;
+    if (_pinchTargetReached) _pinchProgress = 1;
 
-    setState(() {
-      _transitionFrom = null;
-      _transitionTo = null;
-      _isChangingGrouping = false;
-      _pinchBaseScale = 1;
-      _gestureScale = 1;
-      _contentScale = const AlwaysStoppedAnimation(1);
-      _detailAnimation.value = 1;
+    if (distance.abs() < 1e-9) {
       _zoomAnimation.value = 0;
-    });
-    _pinchSourceGrouping = _grouping;
-    _pinchTargetGrouping = null;
-    _pinchSourceGeometry = settledGeometry;
-    _pinchAnchor = _leadingSessionAnchor();
-    _pinchStartDistance = _currentPinchDistance();
-    _pinchProgress = 0;
-    _pinchTargetReached = false;
-    _pinchStepCompleted = true;
-    _pinchTransitionReady = false;
-    _pinchReleased = false;
-    _isFinishingPinch = false;
-    _pinchVisualTick.value++;
+    } else {
+      final target = workoutHistoryZoomTarget(source, zoomIn: distance < 0);
+      if (target != null && target != _pinchTargetGrouping) {
+        unawaited(_prepareInteractivePinch(target));
+      } else if (_pinchTransitionReady) {
+        _zoomAnimation.value = _interactiveProgress;
+      }
+    }
   }
 
   Future<void> _finishInteractivePinch() async {
     if (!_pinchTransitionReady || _isFinishingPinch) return;
     _isFinishingPinch = true;
-    final commit = _pinchTargetReached || _pinchProgress >= 0.5;
+    final commit =
+        _pinchTargetReached || _displayGrouping == _pinchTargetGrouping;
     final token = _groupingChangeToken;
     final targetValue = commit ? 1.0 : 0.0;
     final remaining = (_zoomAnimation.value - targetValue).abs();
-    _zoomAnimation.duration = Duration(
-      milliseconds: (120 + 220 * remaining).round(),
+    final settleDuration = Duration(
+      milliseconds: (160 + 280 * remaining).round(),
     );
-    unawaited(_detailAnimation.animateTo(1, curve: GymMotion.stateCurve));
-    try {
-      await _zoomAnimation
-          .animateTo(targetValue, curve: GymMotion.stateCurve)
-          .orCancel;
-    } on TickerCanceled {
-      return;
+    if (GymMotion.reduceMotion(context) || remaining < 1e-9) {
+      _zoomAnimation.value = targetValue;
+    } else {
+      try {
+        await _zoomAnimation
+            .animateTo(
+              targetValue,
+              duration: settleDuration,
+              curve: GymMotion.enterCurve,
+            )
+            .orCancel;
+      } on TickerCanceled {
+        return;
+      }
     }
     if (!mounted || token != _groupingChangeToken) return;
 
@@ -1032,7 +659,6 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
         setState(() {
           _grouping = sourceGrouping;
           _transitionTo = null;
-          _transitionStartScale = 1;
           _zoomAnimation.value = 0;
         });
         if (!await _positionGrouping(anchor, anchorIndex, token)) return;
@@ -1049,19 +675,16 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
       _transitionTo = null;
       _isChangingGrouping = false;
       _isPinching = false;
-      _pinchBaseScale = 1;
-      _gestureScale = 1;
-      _contentScale = const AlwaysStoppedAnimation(1);
       _detailAnimation.value = 1;
     });
     if (_resumeMarqueeAfterPinch) _marqueeAnimation.repeat();
     _pinchSourceGrouping = null;
+    _pinchStartGrouping = null;
     _pinchTargetGrouping = null;
     _pinchSourceGeometry = null;
     _pinchAnchor = null;
     _pinchProgress = 0;
     _pinchTargetReached = false;
-    _pinchStepCompleted = false;
     _pinchTransitionReady = false;
     _pinchReleased = false;
     _isFinishingPinch = false;
@@ -1209,25 +832,13 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
     final sessionsById = {
       for (final session in _sortedHistory) session.id: session,
     };
-    final locale = TranslationProvider.of(context).flutterLocale.languageCode;
-    final units = MeasurementFormatter(
-      context.read<ProfileCubit>().state.userProfile.measurementPreferences,
-    );
     final cards = <String, _HistoryCardGeometry>{};
     for (final entry in _visibleRects(viewport, _sessionKeys).entries) {
       final session = sessionsById[entry.key];
       if (session == null) continue;
       cards[entry.key] = _HistoryCardGeometry(
         rect: entry.value,
-        header: workoutHistoryCardHeader(session, _grouping, locale),
-        name: t.translateDynamic(session.name).toString(),
-        details: _workoutHistoryCardDetailLines(
-          session,
-          _grouping,
-          units,
-          locale,
-        ),
-        hasPR: session.prCount > 0,
+        session: session,
       );
     }
 
@@ -1263,12 +874,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
         renderObject.localToGlobal(Offset.zero),
       );
       final rect = topLeft & renderObject.size;
-      final isFullyVisible =
-          rect.left >= viewportRect.left &&
-          rect.top >= viewportRect.top &&
-          rect.right <= viewportRect.right &&
-          rect.bottom <= viewportRect.bottom;
-      if (isFullyVisible) rects[entry.key] = rect;
+      if (rect.overlaps(viewportRect)) rects[entry.key] = rect;
     }
     return rects;
   }
@@ -1309,7 +915,6 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
     _detailAnimation.dispose();
     _marqueeAnimation.dispose();
     _scrollController.dispose();
-    _pinchVisualTick.dispose();
     super.dispose();
   }
 
@@ -1317,26 +922,24 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
     if (_isChangingGrouping) return;
     _touchPoints[event.pointer] = event.position;
     if (_touchPoints.length == 2) {
+      _resumeMarqueeAfterPinch = _marqueeAnimation.isAnimating;
+      _marqueeAnimation.stop();
       _zoomAnimation.stop();
       _detailAnimation.stop();
-      _pinchStartDistance = _currentPinchDistance();
+      _pinchStartDistance = math.max(_currentPinchDistance(), 1);
+      _pinchStartGrouping = _grouping;
+      _pinchLevel = _grouping.index.toDouble();
       _pinchSourceGrouping = _grouping;
       _pinchTargetGrouping = null;
-      _pinchSourceGeometry = GymMotion.reduceMotion(context)
-          ? null
-          : _captureGeometry();
+      _pinchSourceGeometry = _captureGeometry();
       _pinchAnchor = _leadingSessionAnchor();
       _pinchProgress = 0;
       _pinchTargetReached = false;
-      _pinchStepCompleted = false;
       _pinchTransitionReady = false;
       _pinchReleased = false;
       _isFinishingPinch = false;
       setState(() {
         _isPinching = true;
-        _pinchBaseScale = _contentScale.value;
-        _gestureScale = _pinchBaseScale;
-        _gestureAlignment = _currentPinchAlignment();
       });
     }
   }
@@ -1346,58 +949,30 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
     _touchPoints[event.pointer] = event.position;
     if (_touchPoints.length != 2 ||
         _pinchStartDistance == null ||
+        _pinchStartGrouping == null ||
         _isFinishingPinch) {
       return;
     }
 
-    final rawScale = _currentPinchDistance() / _pinchStartDistance!;
-    final visualScale = (_pinchBaseScale * rawScale)
-        .clamp(0.78, 1.22)
-        .toDouble();
-    final nextProgress = workoutHistoryPinchProgress(rawScale);
-    _pinchTargetReached = _pinchTargetReached || nextProgress >= 1;
-    _pinchProgress = _pinchTargetReached ? 1 : nextProgress;
-    final sourceGrouping = _pinchSourceGrouping;
-    final target = sourceGrouping == null
-        ? null
-        : workoutHistoryZoomTarget(sourceGrouping, zoomIn: rawScale > 1);
-    if (!_pinchTransitionReady) {
-      _detailAnimation.value = target == null && _pinchTargetGrouping == null
-          ? 1
-          : 1 - _pinchProgress;
-    }
-    _gestureScale = visualScale;
-    _gestureAlignment = _currentPinchAlignment();
-    _pinchVisualTick.value++;
-
-    if (_pinchTransitionReady) {
-      _zoomAnimation.value = _pinchProgress;
-      if (_pinchTargetReached) _continueInteractivePinch();
-      return;
-    }
-
-    if (sourceGrouping == null || _pinchProgress < 0.08) return;
-    if (target == null) return;
-    if (GymMotion.reduceMotion(context)) {
-      if (_pinchProgress >= 0.5 && !_isChangingGrouping) {
-        unawaited(_changeGrouping(target));
-      }
-      return;
-    }
-    unawaited(_prepareInteractivePinch(target, visualScale));
+    // Keep one distance origin for the whole gesture, including reversals.
+    final previousSelection = _displayGrouping;
+    _pinchLevel = workoutHistoryPinchLevel(
+      _pinchStartGrouping!,
+      _currentPinchDistance() / _pinchStartDistance!,
+    );
+    _updateInteractivePinch();
+    if (previousSelection != _displayGrouping) setState(() {});
   }
 
   void _onPointerEnd(PointerEvent event) {
     _touchPoints.remove(event.pointer);
-    if (_touchPoints.length < 2) {
+    if (_touchPoints.length < 2 && !_pinchReleased) {
       _pinchStartDistance = null;
       if (_pinchTargetGrouping != null) {
         _pinchReleased = true;
         if (_pinchTransitionReady) unawaited(_finishInteractivePinch());
-      } else if (_pinchStepCompleted) {
-        _completeInteractivePinch();
       } else if (_isPinching && !_isChangingGrouping) {
-        _settlePinchScale();
+        _completeInteractivePinch();
       }
     }
   }
@@ -1407,51 +982,9 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
     return (points.first - points.last).distance;
   }
 
-  Alignment _currentPinchAlignment() {
-    final viewport = _historyViewportKey.currentContext?.findRenderObject();
-    if (viewport is! RenderBox || !viewport.attached || viewport.size.isEmpty) {
-      return Alignment.center;
-    }
-    final points = _touchPoints.values.take(2).toList();
-    final focalPoint = viewport.globalToLocal((points.first + points.last) / 2);
-    return Alignment(
-      (focalPoint.dx / viewport.size.width * 2 - 1).clamp(-1.0, 1.0),
-      (focalPoint.dy / viewport.size.height * 2 - 1).clamp(-1.0, 1.0),
-    );
-  }
-
-  void _settlePinchScale() {
-    if (GymMotion.reduceMotion(context)) {
-      setState(() {
-        _isPinching = false;
-        _pinchBaseScale = 1;
-        _gestureScale = 1;
-        _contentScale = const AlwaysStoppedAnimation(1);
-        _detailAnimation.value = 1;
-        _zoomAnimation.value = 1;
-      });
-      return;
-    }
-    final scaleCurve = CurvedAnimation(
-      parent: _zoomAnimation,
-      curve: GymMotion.stateCurve,
-    );
-    setState(() {
-      _isPinching = false;
-      _zoomAnimation.duration = GymMotion.quick;
-      _contentScale = Tween<double>(
-        begin: _gestureScale,
-        end: 1,
-      ).animate(scaleCurve);
-    });
-    unawaited(_detailAnimation.animateTo(1, curve: GymMotion.stateCurve));
-    unawaited(_zoomAnimation.forward(from: 0));
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final gymColors = Theme.of(context).gymColors;
     final rawHistory = context.select<StatsCubit, List<WorkoutSession>>(
       (cubit) => cubit.state.workouts,
     );
@@ -1472,6 +1005,10 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
 
     final history = _sortedHistory;
     final groups = groupWorkoutHistory(history, _grouping);
+    final displayGrouping = _displayGrouping;
+    final displayGroupCount = displayGrouping == _grouping
+        ? groups.length
+        : groupWorkoutHistory(history, displayGrouping).length;
     final units = MeasurementFormatter(
       context.select<ProfileCubit, MeasurementPreferences>(
         (cubit) => cubit.state.userProfile.measurementPreferences,
@@ -1499,187 +1036,161 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
                 onPointerMove: _onPointerMove,
                 onPointerUp: _onPointerEnd,
                 onPointerCancel: _onPointerEnd,
-                child: Column(
-                  children: [
-                    GymMotionItem(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          16,
-                          isTablet ? 12 : 16,
-                          16,
-                          isTablet ? 6 : 12,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Column(
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight * 0.45,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            if (isTablet)
-                              Row(
+                        child: SingleChildScrollView(
+                          child: GymMotionItem(
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                isTablet ? 12 : 16,
+                                16,
+                                isTablet ? 6 : 12,
+                              ),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Expanded(
-                                    child: _HistorySummary(
-                                      grouping: _grouping,
-                                      groupCount: groups.length,
-                                      workoutCount: history.length,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 360,
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
+                                  if (isTablet)
+                                    Row(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
                                       children: [
-                                        _GroupingControl(
-                                          grouping: _grouping,
-                                          onChanged: _selectGrouping,
+                                        Expanded(
+                                          child: _HistorySummary(
+                                            grouping: displayGrouping,
+                                            groupCount: displayGroupCount,
+                                            workoutCount: history.length,
+                                          ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          t.profile.desc_workout_history,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: colorScheme.onSurfaceVariant,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w500,
+                                        const SizedBox(width: 16),
+                                        ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 360,
+                                          ),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              _GroupingControl(
+                                                grouping: displayGrouping,
+                                                onChanged: _selectGrouping,
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                t.profile.desc_workout_history,
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
+                                    )
+                                  else ...[
+                                    _HistorySummary(
+                                      grouping: displayGrouping,
+                                      groupCount: displayGroupCount,
+                                      workoutCount: history.length,
                                     ),
-                                  ),
-                                ],
-                              )
-                            else ...[
-                              _HistorySummary(
-                                grouping: _grouping,
-                                groupCount: groups.length,
-                                workoutCount: history.length,
-                              ),
-                              const SizedBox(height: 12),
-                              _GroupingControl(
-                                grouping: _grouping,
-                                onChanged: _selectGrouping,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                t.profile.desc_workout_history,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: SizedBox.expand(
-                        key: _historyViewportKey,
-                        child: IgnorePointer(
-                          ignoring: _isChangingGrouping,
-                          child: ClipRect(
-                            child: AnimatedBuilder(
-                              animation: Listenable.merge([
-                                _zoomAnimation,
-                                _pinchVisualTick,
-                              ]),
-                              child: RepaintBoundary(
-                                key: _historyBoundaryKey,
-                                child: _buildHistoryContent(
-                                  key: ValueKey(_grouping),
-                                  history: history,
-                                  groups: groups,
-                                  units: units,
-                                  locale: locale,
-                                  isTablet: isTablet,
-                                  detailOpacity: _detailAnimation,
-                                ),
-                              ),
-                              builder: (context, child) {
-                                final fromGeometry = _transitionFrom;
-                                final toGeometry = _transitionTo;
-                                final hasGeometry =
-                                    _isChangingGrouping && fromGeometry != null;
-                                final progress = _zoomAnimation.value;
-                                final reveal = _isChangingGrouping
-                                    ? workoutHistoryTargetReveal(
-                                        _zoomAnimation.value,
-                                      )
-                                    : 1.0;
-                                final contentScale = hasGeometry
-                                    ? 1.0
-                                    : _isPinching
-                                    ? _gestureScale
-                                    : _contentScale.value;
-
-                                return Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    Opacity(
-                                      opacity: hasGeometry ? reveal : 1,
-                                      child: Transform.scale(
-                                        scale: contentScale,
-                                        alignment: _gestureAlignment,
-                                        child: child,
+                                    const SizedBox(height: 12),
+                                    _GroupingControl(
+                                      grouping: displayGrouping,
+                                      onChanged: _selectGrouping,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      t.profile.desc_workout_history,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: colorScheme.onSurfaceVariant,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
-                                    if (hasGeometry)
-                                      IgnorePointer(
-                                        child: CustomPaint(
-                                          key: const ValueKey(
-                                            'workout-history-morph',
-                                          ),
-                                          painter: _HistoryMorphPainter(
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: SizedBox.expand(
+                          key: _historyViewportKey,
+                          child: IgnorePointer(
+                            ignoring: _isPinching || _isChangingGrouping,
+                            child: ClipRect(
+                              child: AnimatedBuilder(
+                                animation: _zoomAnimation,
+                                child: RepaintBoundary(
+                                  key: _historyBoundaryKey,
+                                  child: _buildHistoryContent(
+                                    key: ValueKey(_grouping),
+                                    history: history,
+                                    groups: groups,
+                                    units: units,
+                                    locale: locale,
+                                    isTablet: isTablet,
+                                    detailOpacity: _detailAnimation,
+                                  ),
+                                ),
+                                builder: (context, child) {
+                                  final fromGeometry = _transitionFrom;
+                                  final toGeometry = _transitionTo;
+                                  final hasGeometry =
+                                      _isChangingGrouping &&
+                                      fromGeometry != null;
+                                  final progress = _zoomAnimation.value;
+                                  final reveal = _isChangingGrouping
+                                      ? workoutHistoryTargetReveal(
+                                          _zoomAnimation.value,
+                                        )
+                                      : 1.0;
+                                  return Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Opacity(
+                                        opacity: hasGeometry ? reveal : 1,
+                                        child: child,
+                                      ),
+                                      if (hasGeometry)
+                                        IgnorePointer(
+                                          child: _HistoryMorph(
+                                            key: const ValueKey(
+                                              'workout-history-morph',
+                                            ),
                                             from: fromGeometry,
                                             to: toGeometry ?? fromGeometry,
                                             progress: toGeometry == null
                                                 ? 0
                                                 : progress,
-                                            fromScale: _transitionStartScale,
-                                            focalAlignment: _gestureAlignment,
-                                            surfaceColor: colorScheme.surface,
-                                            outlineColor:
-                                                colorScheme.outlineVariant,
-                                            primaryColor: colorScheme.primary,
-                                            tertiaryColor: colorScheme.tertiary,
-                                            textColor: colorScheme.onSurface,
-                                            detailColor:
-                                                colorScheme.onSurfaceVariant,
-                                            goldColor: gymColors.goldRank,
-                                            periodTextStyle:
-                                                Theme.of(context)
-                                                    .textTheme
-                                                    .titleLarge
-                                                    ?.copyWith(
-                                                      color:
-                                                          colorScheme.onSurface,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ) ??
-                                                const TextStyle(
-                                                  fontSize: 22,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                            units: units,
+                                            locale: locale,
+                                            isTablet: isTablet,
+                                            marqueeAnimation: _marqueeAnimation,
                                           ),
-                                          isComplex: false,
-                                          willChange: true,
                                         ),
-                                      ),
-                                  ],
-                                );
-                              },
+                                    ],
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1710,6 +1221,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
         units: units,
         locale: locale,
         onRefresh: _refresh,
+        onSessionTap: _openSession,
         sessionKey: _sessionKey,
         periodKey: _periodKey,
         isTablet: isTablet,
@@ -1726,6 +1238,7 @@ class _WorkoutHistoryScreenState extends State<WorkoutHistoryScreen>
       units: units,
       locale: locale,
       onRefresh: _refresh,
+      onSessionTap: _openSession,
       sessionKey: _sessionKey,
       periodKey: _periodKey,
       isTablet: isTablet,
@@ -1791,31 +1304,7 @@ class _HistorySummary extends StatelessWidget {
             child: Icon(Symbols.history, color: colorScheme.primary, size: 22),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: GymMotion.reduceMotion(context)
-                ? valueText
-                : AnimatedSwitcher(
-                    duration: GymMotion.screen,
-                    reverseDuration: GymMotion.content,
-                    switchInCurve: GymMotion.enterCurve,
-                    switchOutCurve: GymMotion.exitCurve,
-                    layoutBuilder: (currentChild, previousChildren) => Stack(
-                      alignment: Alignment.centerLeft,
-                      children: [...previousChildren, ?currentChild],
-                    ),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.2),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: valueText,
-                  ),
-          ),
+          Expanded(child: valueText),
         ],
       ),
     );
@@ -1856,6 +1345,7 @@ class _GroupingControl extends StatelessWidget {
 }
 
 class _DayHistoryList extends StatelessWidget {
+  final ValueChanged<String> onSessionTap;
   final ScrollController controller;
   final List<WorkoutSession> history;
   final MeasurementFormatter units;
@@ -1874,6 +1364,7 @@ class _DayHistoryList extends StatelessWidget {
     required this.units,
     required this.locale,
     required this.onRefresh,
+    required this.onSessionTap,
     required this.sessionKey,
     required this.periodKey,
     required this.marqueeAnimation,
@@ -1927,8 +1418,7 @@ class _DayHistoryList extends StatelessWidget {
                       isTablet: isTablet,
                       marqueeAnimation: marqueeAnimation,
                       detailOpacity: detailOpacity,
-                      onTap: () =>
-                          context.push('/workout/workout_detail/${session.id}'),
+                      onTap: () => onSessionTap(session.id),
                     ),
                   ),
                 ],
@@ -1947,6 +1437,7 @@ class _DayHistoryList extends StatelessWidget {
 }
 
 class _CompactHistoryGrid extends StatelessWidget {
+  final ValueChanged<String> onSessionTap;
   final ScrollController controller;
   final Map<DateTime, List<WorkoutSession>> groups;
   final WorkoutHistoryGrouping grouping;
@@ -1967,6 +1458,7 @@ class _CompactHistoryGrid extends StatelessWidget {
     required this.units,
     required this.locale,
     required this.onRefresh,
+    required this.onSessionTap,
     required this.sessionKey,
     required this.periodKey,
     required this.marqueeAnimation,
@@ -1996,9 +1488,33 @@ class _CompactHistoryGrid extends StatelessWidget {
       ..sort((first, second) => second.key.compareTo(first.key));
     final columns = workoutHistoryColumnCount(grouping, isTablet: isTablet);
     final isYear = grouping == WorkoutHistoryGrouping.year;
-    final cardExtent = isYear
+    final baseCardExtent = isYear
         ? (isTablet ? 78.0 : 102.0)
         : (isTablet ? 128.0 : 154.0);
+    double lineHeight(double fontSize) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: 'M',
+          style: DefaultTextStyle.of(context).style.merge(
+            TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900),
+          ),
+        ),
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: Directionality.of(context),
+      )..layout();
+      final result = painter.height;
+      painter.dispose();
+      return result;
+    }
+
+    final cardExtent = math.max(
+      baseCardExtent,
+      20 +
+          (isYear ? 4 : 6) +
+          lineHeight(isYear ? 12 : 18) +
+          lineHeight(isYear ? 11 : 12) +
+          (isYear ? 0 : lineHeight(10)),
+    );
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -2044,8 +1560,7 @@ class _CompactHistoryGrid extends StatelessWidget {
                     isTablet: isTablet,
                     marqueeAnimation: marqueeAnimation,
                     detailOpacity: detailOpacity,
-                    onTap: () =>
-                        context.push('/workout/workout_detail/${session.id}'),
+                    onTap: () => onSessionTap(session.id),
                   );
                 }, childCount: entry.value.length),
               ),
@@ -2081,6 +1596,7 @@ class _PeriodHeader extends StatelessWidget {
               opacity: detailOpacity,
               child: Text(
                 subtitle!,
+                textAlign: TextAlign.end,
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
                   fontSize: 12,
@@ -2096,6 +1612,7 @@ class _PeriodHeader extends StatelessWidget {
 class _WorkoutHistoryCard extends StatelessWidget {
   final WorkoutSession session;
   final WorkoutHistoryGrouping grouping;
+  final double? density;
   final MeasurementFormatter units;
   final String locale;
   final bool isTablet;
@@ -2107,6 +1624,7 @@ class _WorkoutHistoryCard extends StatelessWidget {
     super.key,
     required this.session,
     required this.grouping,
+    this.density,
     required this.units,
     required this.locale,
     this.isTablet = false,
@@ -2148,14 +1666,28 @@ class _WorkoutHistoryCard extends StatelessWidget {
     final volumeOrSets = session.totalVolume > 0
         ? units.formatWeight(session.totalVolume)
         : t.profile.fmt_history_sets(arg1: session.totalSets.toString());
-    final radius = isDay ? 18.0 : (isYear ? 12.0 : 16.0);
+    final level = density ?? grouping.index.toDouble();
+    double modeValue(double day, double month, double year) => level <= 1
+        ? day + (month - day) * level
+        : month + (year - month) * (level - 1);
+    final radius = modeValue(18, 16, 12);
     const padding = 10.0;
-    final dateSize = isDay ? 15.0 : (isYear ? 12.0 : 18.0);
-    final nameSize = isDay ? 16.0 : (isYear ? 11.0 : 12.0);
+    final dateSize = modeValue(15, 18, 12);
+    final nameSize = modeValue(16, 12, 11);
+    final headerGap = modeValue(6, 6, 4);
+    final nameStyle = TextStyle(
+      fontSize: nameSize,
+      fontWeight: FontWeight.w900,
+    );
+    final dateStyle = TextStyle(
+      color: colorScheme.primary,
+      fontSize: dateSize,
+      fontWeight: FontWeight.w900,
+    );
     final nameWidget = GymMarqueeText(
       name,
       animation: marqueeAnimation,
-      style: TextStyle(fontSize: nameSize, fontWeight: FontWeight.w900),
+      style: nameStyle,
     );
     final detailsWidget = Text(
       monthDetails,
@@ -2174,11 +1706,7 @@ class _WorkoutHistoryCard extends StatelessWidget {
             dateLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colorScheme.primary,
-              fontSize: dateSize,
-              fontWeight: FontWeight.w900,
-            ),
+            style: dateStyle,
           ),
         ),
         if (hasPR) ...[
@@ -2227,69 +1755,115 @@ class _WorkoutHistoryCard extends StatelessWidget {
                     ]
                   : null,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (isDay) ...[
-                  FadeTransition(opacity: detailOpacity, child: dateWidget),
-                  const SizedBox(height: 6),
-                  if (isTablet)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              nameWidget,
-                              if (preview.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                FadeTransition(
-                                  opacity: detailOpacity,
-                                  child: Text(
-                                    preview,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: colorScheme.onSurfaceVariant,
-                                      fontSize: 12,
-                                      height: 1.3,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final content = Column(
+                  mainAxisSize: isDay ? MainAxisSize.min : MainAxisSize.max,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (isDay) ...[
+                      FadeTransition(opacity: detailOpacity, child: dateWidget),
+                      SizedBox(height: headerGap),
+                      if (isTablet && constraints.maxWidth >= 360)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  nameWidget,
+                                  if (preview.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    FadeTransition(
+                                      opacity: detailOpacity,
+                                      child: Text(
+                                        preview,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: colorScheme.onSurfaceVariant,
+                                          fontSize: 12,
+                                          height: 1.3,
+                                        ),
+                                      ),
                                     ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            FadeTransition(
+                              opacity: detailOpacity,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _HistoryMetric(
+                                        icon: Symbols.schedule,
+                                        value: _formatDuration(
+                                          session.totalDurationSeconds,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _HistoryMetric(
+                                        icon: Symbols.format_list_bulleted,
+                                        value: exerciseCount.toString(),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 16),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _HistoryMetric(
+                                        icon: Symbols.exercise,
+                                        value: volumeOrSets,
+                                      ),
+                                      if (hasPR) ...[
+                                        const SizedBox(width: 6),
+                                        _HistoryMetric(
+                                          icon: Symbols.emoji_events,
+                                          value: session.prCount.toString(),
+                                          color: gymColors.goldRank,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        nameWidget,
+                        const SizedBox(height: 10),
                         FadeTransition(
                           opacity: detailOpacity,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: FittedBox(
+                              alignment: Alignment.centerLeft,
+                              fit: BoxFit.scaleDown,
+                              child: Row(
                                 children: [
                                   _HistoryMetric(
-                                    icon: Symbols.schedule,
-                                    value: _formatDuration(
-                                      session.totalDurationSeconds,
-                                    ),
+                                    icon: Symbols.exercise,
+                                    value: volumeOrSets,
                                   ),
                                   const SizedBox(width: 6),
                                   _HistoryMetric(
                                     icon: Symbols.format_list_bulleted,
                                     value: exerciseCount.toString(),
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
+                                  const SizedBox(width: 6),
                                   _HistoryMetric(
-                                    icon: Symbols.exercise,
-                                    value: volumeOrSets,
+                                    icon: Symbols.schedule,
+                                    value: _formatDuration(
+                                      session.totalDurationSeconds,
+                                    ),
                                   ),
                                   if (hasPR) ...[
                                     const SizedBox(width: 6),
@@ -2301,84 +1875,94 @@ class _WorkoutHistoryCard extends StatelessWidget {
                                   ],
                                 ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
+                        if (preview.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          FadeTransition(
+                            opacity: detailOpacity,
+                            child: Text(
+                              preview,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colorScheme.onSurfaceVariant,
+                                fontSize: 12,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    )
-                  else ...[
-                    nameWidget,
-                    const SizedBox(height: 10),
-                    FadeTransition(
-                      opacity: detailOpacity,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FittedBox(
-                          alignment: Alignment.centerLeft,
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            children: [
-                              _HistoryMetric(
-                                icon: Symbols.exercise,
-                                value: volumeOrSets,
-                              ),
-                              const SizedBox(width: 6),
-                              _HistoryMetric(
-                                icon: Symbols.format_list_bulleted,
-                                value: exerciseCount.toString(),
-                              ),
-                              const SizedBox(width: 6),
-                              _HistoryMetric(
-                                icon: Symbols.schedule,
-                                value: _formatDuration(
-                                  session.totalDurationSeconds,
-                                ),
-                              ),
-                              if (hasPR) ...[
-                                const SizedBox(width: 6),
-                                _HistoryMetric(
-                                  icon: Symbols.emoji_events,
-                                  value: session.prCount.toString(),
-                                  color: gymColors.goldRank,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (preview.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      FadeTransition(
-                        opacity: detailOpacity,
-                        child: Text(
-                          preview,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colorScheme.onSurfaceVariant,
-                            fontSize: 12,
-                            height: 1.3,
+                    ] else ...[
+                      FadeTransition(opacity: detailOpacity, child: dateWidget),
+                      SizedBox(height: headerGap),
+                      nameWidget,
+                      Expanded(
+                        child: FadeTransition(
+                          opacity: detailOpacity,
+                          child: Align(
+                            alignment: Alignment.bottomLeft,
+                            child: isYear
+                                ? const SizedBox.shrink()
+                                : detailsWidget,
                           ),
                         ),
                       ),
                     ],
                   ],
-                ] else ...[
-                  FadeTransition(opacity: detailOpacity, child: dateWidget),
-                  SizedBox(height: isYear ? 4 : 6),
-                  nameWidget,
-                  Expanded(
-                    child: FadeTransition(
-                      opacity: detailOpacity,
-                      child: Align(
-                        alignment: Alignment.bottomLeft,
-                        child: isYear ? const SizedBox.shrink() : detailsWidget,
-                      ),
+                );
+                if (density != null && isDay) {
+                  // Details may be clipped while the card crosses a compact layout.
+                  return ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: constraints.maxWidth,
+                      maxWidth: constraints.maxWidth,
+                      minHeight: 0,
+                      maxHeight: double.infinity,
+                      child: content,
                     ),
-                  ),
-                ],
-              ],
+                  );
+                }
+                if (density != null) {
+                  double lineHeight(TextStyle style) {
+                    final painter = TextPainter(
+                      text: TextSpan(
+                        text: 'M',
+                        style: DefaultTextStyle.of(context).style.merge(style),
+                      ),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      textDirection: Directionality.of(context),
+                    )..layout();
+                    final height = painter.height;
+                    painter.dispose();
+                    return height;
+                  }
+
+                  final height = math.max(
+                    constraints.maxHeight,
+                    math.max(
+                          lineHeight(dateStyle),
+                          hasPR ? (isYear ? 13.0 : 16.0) : 0.0,
+                        ) +
+                        headerGap +
+                        lineHeight(nameStyle),
+                  );
+                  return ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: constraints.maxWidth,
+                      maxWidth: constraints.maxWidth,
+                      minHeight: height,
+                      maxHeight: height,
+                      child: content,
+                    ),
+                  );
+                }
+                return content;
+              },
             ),
           ),
         ),

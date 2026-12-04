@@ -481,14 +481,14 @@ class UniversalFoodStepper extends StatelessWidget {
                   : () {
                       final val = double.tryParse(ctrl.text);
                       if (val != null) {
-                         final canonicalScaleValue = switch (unit) {
-                           FoodUnit.GRAM => units.foodMassToGrams(val),
-                           FoodUnit.ML => units.liquidVolumeToMilliliters(val),
-                           _ => val,
-                         };
-                         onManualInput!(
-                           _isScale ? canonicalScaleValue / 100 : val,
-                         );
+                        final canonicalScaleValue = switch (unit) {
+                          FoodUnit.GRAM => units.foodMassToGrams(val),
+                          FoodUnit.ML => units.liquidVolumeToMilliliters(val),
+                          _ => val,
+                        };
+                        onManualInput!(
+                          _isScale ? canonicalScaleValue / 100 : val,
+                        );
                         Navigator.pop(context);
                       }
                     },
@@ -677,17 +677,19 @@ class NutritionDashboard extends StatelessWidget {
                             : colorScheme.primary,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        isCustomMacros
-                            ? t.nutrition.lbl_dash_cust.toUpperCase()
-                            : t.nutrition.lbl_dash_system.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: isCustomMacros
-                              ? gymColors.goldRank
-                              : colorScheme.primary,
-                          letterSpacing: 0.5,
+                      Flexible(
+                        child: Text(
+                          isCustomMacros
+                              ? t.nutrition.lbl_dash_cust.toUpperCase()
+                              : t.nutrition.lbl_dash_system.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: isCustomMacros
+                                ? gymColors.goldRank
+                                : colorScheme.primary,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
                     ],
@@ -1095,14 +1097,10 @@ class NutritionDashboard extends StatelessWidget {
                                     ),
                                   ),
                                   onPressed: () {
-                                    final cal =
-                                        int.tryParse(calCtrl.text) ?? 0;
-                                    final p =
-                                        int.tryParse(proCtrl.text) ?? 0;
-                                    final c =
-                                        int.tryParse(carbCtrl.text) ?? 0;
-                                    final f =
-                                        int.tryParse(fatCtrl.text) ?? 0;
+                                    final cal = int.tryParse(calCtrl.text) ?? 0;
+                                    final p = int.tryParse(proCtrl.text) ?? 0;
+                                    final c = int.tryParse(carbCtrl.text) ?? 0;
+                                    final f = int.tryParse(fatCtrl.text) ?? 0;
 
                                     bool hasValidationError = false;
 
@@ -1141,9 +1139,8 @@ class NutritionDashboard extends StatelessWidget {
                                     if (diff > 0.20 &&
                                         !isSoftWarningConfirmed) {
                                       setLocalState(() {
-                                        generalWarning = t
-                                            .nutrition
-                                            .err_macro_warn_target;
+                                        generalWarning =
+                                            t.nutrition.err_macro_warn_target;
                                         isSoftWarningConfirmed = true;
                                       });
                                       return;
@@ -1206,31 +1203,36 @@ class _MacroRow extends StatelessWidget {
     final displayColor = isOver ? colorScheme.error : color;
 
     return Column(
+      key: const ValueKey('nutrition-macro-content'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(
+            Expanded(
               child: Text(
+                key: const ValueKey('nutrition-macro-label'),
                 label,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: displayColor,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text(
-              t.nutrition.fmt_macro_ratio(
-                arg1: current.toString(),
-                arg2: target.toString(),
-              ),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                color: displayColor,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                key: const ValueKey('nutrition-macro-ratio'),
+                t.nutrition.fmt_macro_ratio(
+                  arg1: current.toString(),
+                  arg2: target.toString(),
+                ),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: displayColor,
+                ),
               ),
             ),
           ],
@@ -1459,7 +1461,7 @@ class WaterTrackerCard extends StatelessWidget {
                               ),
                               Text(
                                 t.nutrition.fmt_water_target_suffix(
-                                   arg1: units.formatHydration(targetLiters),
+                                  arg1: units.formatHydration(targetLiters),
                                 ),
                                 style: TextStyle(
                                   fontSize: 13,
@@ -1866,7 +1868,7 @@ class WeightGoalChartCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                       units.formatWeight(currentWt),
+                      units.formatWeight(currentWt),
                       style: const TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
@@ -1892,7 +1894,7 @@ class WeightGoalChartCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                         units.formatWeight(targetWt),
+                        units.formatWeight(targetWt),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
@@ -2095,8 +2097,8 @@ Future<void> showUpdateWeightDialog(
               onChanged: (_) => clearErrors(),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               decoration: InputDecoration(
-                 labelText: t.nutrition.lbl_wt_input(arg1: units.weightUnit),
-                 suffixText: units.weightUnit,
+                labelText: t.nutrition.lbl_wt_input(arg1: units.weightUnit),
+                suffixText: units.weightUnit,
                 errorText: errorMsg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -2143,19 +2145,19 @@ Future<void> showUpdateWeightDialog(
                     ),
                   ),
                   onPressed: () {
-                     final displayValue = double.tryParse(controller.text);
+                    final displayValue = double.tryParse(controller.text);
 
-                     if (displayValue == null) {
+                    if (displayValue == null) {
                       setLocalState(
                         () => errorMsg = t.nutrition.err_invalid_number,
                       );
                       return;
                     }
-                     final val = units.weightToKg(displayValue);
-                     if (val < minWeight) {
+                    final val = units.weightToKg(displayValue);
+                    if (val < minWeight) {
                       setLocalState(
                         () => errorMsg = t.nutrition.err_min_wt(
-                           arg1: units.formatWeight(minWeight),
+                          arg1: units.formatWeight(minWeight),
                         ),
                       );
                       return;
@@ -2163,7 +2165,7 @@ Future<void> showUpdateWeightDialog(
                     if (val > maxWeight) {
                       setLocalState(
                         () => errorMsg = t.nutrition.err_max_wt(
-                           arg1: units.formatWeight(maxWeight),
+                          arg1: units.formatWeight(maxWeight),
                         ),
                       );
                       return;
@@ -2245,7 +2247,7 @@ Future<void> showWaterSettingsDialog(
               },
               decoration: InputDecoration(
                 labelText: t.nutrition.lbl_water_consumed,
-                 suffixText: units.hydrationUnit,
+                suffixText: units.hydrationUnit,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -2270,7 +2272,7 @@ Future<void> showWaterSettingsDialog(
               },
               decoration: InputDecoration(
                 labelText: t.nutrition.lbl_water_target,
-                 suffixText: units.hydrationUnit,
+                suffixText: units.hydrationUnit,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -2358,29 +2360,29 @@ Future<void> showWaterSettingsDialog(
                     ),
                   ),
                   onPressed: () {
-                     final currVal = units.hydrationToLiters(
-                       double.tryParse(currentCtrl.text) ??
-                           units.hydrationFromLiters(currentWater),
-                     );
-                     final targetVal = units.hydrationToLiters(
-                       double.tryParse(targetCtrl.text) ??
-                           units.hydrationFromLiters(targetWater),
-                     );
+                    final currVal = units.hydrationToLiters(
+                      double.tryParse(currentCtrl.text) ??
+                          units.hydrationFromLiters(currentWater),
+                    );
+                    final targetVal = units.hydrationToLiters(
+                      double.tryParse(targetCtrl.text) ??
+                          units.hydrationFromLiters(targetWater),
+                    );
 
                     if (targetVal < 0.5 || targetVal > 10.0) {
                       setLocalState(
-                         () => errorMsg = t.nutrition.err_water_target(
-                           arg1: units.formatHydration(0.5),
-                           arg2: units.formatHydration(10),
-                         ),
+                        () => errorMsg = t.nutrition.err_water_target(
+                          arg1: units.formatHydration(0.5),
+                          arg2: units.formatHydration(10),
+                        ),
                       );
                       return;
                     }
                     if (currVal > 10.0) {
                       setLocalState(
-                         () => errorMsg = t.nutrition.err_water_current(
-                           arg1: units.formatHydration(10),
-                         ),
+                        () => errorMsg = t.nutrition.err_water_current(
+                          arg1: units.formatHydration(10),
+                        ),
                       );
                       return;
                     }

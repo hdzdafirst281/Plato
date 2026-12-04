@@ -1,3 +1,4 @@
+import 'gym_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:plato_gymapp/i18n/strings.g.dart';
@@ -27,17 +28,21 @@ class GymDialog {
         iconColor: iconColor ?? Theme.of(ctx).colorScheme.primary,
         actions: [
           FilledButton(
-            style: buttonColor != null 
+            style: buttonColor != null
                 ? FilledButton.styleFrom(
                     backgroundColor: buttonColor,
                     foregroundColor: Colors.white,
-                  ) 
+                  )
                 : null,
             onPressed: () {
               Navigator.pop(ctx);
               onConfirm?.call();
             },
-            child: Text(buttonText ?? t.common.close, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              buttonText ?? t.common.close,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -60,8 +65,12 @@ class GymDialog {
       useRootNavigator: useRootNavigator,
       builder: (ctx) {
         final colorScheme = Theme.of(ctx).colorScheme;
-        final primaryColor = isDestructive ? colorScheme.error : colorScheme.primary;
-        final onPrimaryColor = isDestructive ? Colors.white : colorScheme.onPrimary;
+        final primaryColor = isDestructive
+            ? colorScheme.error
+            : colorScheme.primary;
+        final onPrimaryColor = isDestructive
+            ? Colors.white
+            : colorScheme.onPrimary;
 
         return _buildStandardDialog(
           context: ctx,
@@ -76,7 +85,11 @@ class GymDialog {
                 foregroundColor: colorScheme.onSurface,
               ),
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(cancelText ?? t.common.cancel, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                cancelText ?? t.common.cancel,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -84,7 +97,11 @@ class GymDialog {
                 foregroundColor: onPrimaryColor,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(confirmText ?? t.common.confirm, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                confirmText ?? t.common.confirm,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -143,13 +160,16 @@ class GymDialog {
               Navigator.pop(ctx);
               onConfirm?.call();
             },
-            child: Text(buttonText ?? t.common.confirm, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              buttonText ?? t.common.confirm,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
     );
   }
-
 
   static Future<T?> showCustom<T>({
     required BuildContext context,
@@ -166,55 +186,74 @@ class GymDialog {
       useRootNavigator: useRootNavigator,
       builder: (ctx) {
         final colorScheme = Theme.of(ctx).colorScheme;
-        
+
         final screenWidth = MediaQuery.of(ctx).size.width;
         final isTablet = screenWidth > 600;
         final maxWidth = isTablet ? 450.0 : double.infinity;
-        
+
         return StatefulBuilder(
-          builder: (context, setState) {
-            final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-            
-            return Dialog(
-              backgroundColor: colorScheme.surface,
-              elevation: 8,
-              shadowColor: Colors.black.withValues(alpha: 0.2),
-              insetPadding: isTablet 
-                  ? EdgeInsets.only(left: 40.0, right: 40.0, top: isKeyboardOpen ? 0.0 : 24.0, bottom: 0.0) 
-                  : const EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-                side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.3)),
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: SingleChildScrollView(
-                  padding: contentPadding ?? const EdgeInsets.fromLTRB(24.0, 32.0, 24.0, 24.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (titleWidget != null) ...[
-                        titleWidget,
-                        const SizedBox(height: 16),
-                      ],
-                      content,
-                      if (actions != null && actions.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        OverflowBar(
-                          alignment: MainAxisAlignment.end,
-                          spacing: 8,
-                          overflowSpacing: 8,
-                          children: actions,
+              builder: (context, setState) {
+                final isKeyboardOpen =
+                    MediaQuery.viewInsetsOf(context).bottom > 0;
+
+                return Dialog(
+                  backgroundColor: colorScheme.surface,
+                  elevation: 8,
+                  shadowColor: Colors.black.withValues(alpha: 0.2),
+                  insetPadding: isTablet
+                      ? EdgeInsets.only(
+                          left: 40.0,
+                          right: 40.0,
+                          top: isKeyboardOpen ? 0.0 : 24.0,
+                          bottom: 0.0,
                         )
-                      ]
-                    ],
+                      : const EdgeInsets.symmetric(
+                          horizontal: 40.0,
+                          vertical: 24.0,
+                        ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    side: BorderSide(
+                      color: colorScheme.outline.withValues(alpha: 0.3),
+                    ),
                   ),
-                ),
-              ),
-            );
-          },
-        ).animate().fade(duration: 300.ms, curve: Curves.easeOutCubic).slideY(begin: 0.1, end: 0);
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: SingleChildScrollView(
+                      padding:
+                          contentPadding ??
+                          const EdgeInsets.fromLTRB(24.0, 32.0, 24.0, 24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (titleWidget != null) ...[
+                            titleWidget,
+                            const SizedBox(height: 16),
+                          ],
+                          content,
+                          if (actions != null && actions.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            OverflowBar(
+                              alignment: MainAxisAlignment.end,
+                              spacing: 8,
+                              overflowSpacing: 8,
+                              children: actions,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            )
+            .animate(
+              autoPlay: !GymMotion.reduceMotion(context),
+              value: GymMotion.reduceMotion(context) ? 1 : null,
+            )
+            .fade(duration: 300.ms, curve: Curves.easeOutCubic)
+            .slideY(begin: 0.1, end: 0);
       },
     );
   }
@@ -228,53 +267,97 @@ class GymDialog {
     required List<Widget> actions,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     // Đảm bảo responsive
     final screenWidth = MediaQuery.of(context).size.width;
     final maxWidth = screenWidth > 600 ? 450.0 : double.infinity;
-    
+
     return Dialog(
-      backgroundColor: colorScheme.surface,
-      elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.3)),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 48, color: iconColor),
-              ).animate().scale(duration: 300.ms, curve: Curves.easeOutBack),
-              const SizedBox(height: 24),
-              Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
-              const SizedBox(height: 12),
-              
-              Flexible(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Text(message, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant)),
+          backgroundColor: colorScheme.surface,
+          elevation: 8,
+          shadowColor: Colors.black.withValues(alpha: 0.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.3)),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: iconColor.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(icon, size: 48, color: iconColor),
+                        )
+                        .animate(
+                          autoPlay: !GymMotion.reduceMotion(context),
+                          value: GymMotion.reduceMotion(context) ? 1 : null,
+                        )
+                        .scale(duration: 300.ms, curve: Curves.easeOutBack),
+                    const SizedBox(height: 24),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+                    Padding(
+                      key: const ValueKey('standard-dialog-actions'),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => OverflowBar(
+                          spacing: 8,
+                          overflowSpacing: 8,
+                          alignment: MainAxisAlignment.end,
+                          children: actions
+                              .map(
+                                (action) => ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minWidth:
+                                        (constraints.maxWidth -
+                                            8 * (actions.length - 1)) /
+                                        actions.length,
+                                  ),
+                                  child: action,
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              
-              const SizedBox(height: 12),
-              Row(
-                children: actions.map((a) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: a))).toList(),
-              )
-            ],
+            ),
           ),
-        ),
-      ),
-    ).animate().fade(duration: 300.ms, curve: Curves.easeOutCubic).slideY(begin: 0.1, end: 0);
+        )
+        .animate(
+          autoPlay: !GymMotion.reduceMotion(context),
+          value: GymMotion.reduceMotion(context) ? 1 : null,
+        )
+        .fade(duration: 300.ms, curve: Curves.easeOutCubic)
+        .slideY(begin: 0.1, end: 0);
   }
 }

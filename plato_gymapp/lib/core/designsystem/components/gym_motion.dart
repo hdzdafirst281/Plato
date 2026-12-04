@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 final Map<Object, double> _playedMotionValues = <Object, double>{};
 
@@ -31,7 +32,10 @@ abstract final class GymMotion {
       Duration(milliseconds: math.min(math.max(index, 0), 4) * 40);
 
   static bool reduceMotion(BuildContext context) {
-    final accessibility = PlatformDispatcher.instance.accessibilityFeatures;
+    final accessibility =
+        (View.maybeOf(context)?.platformDispatcher ??
+                PlatformDispatcher.instance)
+            .accessibilityFeatures;
     return (MediaQuery.maybeOf(context)?.disableAnimations ?? false) ||
         accessibility.disableAnimations ||
         accessibility.reduceMotion;
@@ -39,6 +43,61 @@ abstract final class GymMotion {
 }
 
 enum GymMotionEffect { fadeUp, fadeDown, fadeScale, slideFromEnd, fadeOnly }
+
+/// Retargets chart samples by identity from the values currently on screen.
+/// A different metric/range should use a different widget key.
+class GymAnimatedChartValues<K> extends StatefulWidget {
+  final Map<K, double> values;
+  final Widget Function(BuildContext, Map<K, double>) builder;
+
+  const GymAnimatedChartValues({
+    super.key,
+    required this.values,
+    required this.builder,
+  });
+
+  @override
+  State<GymAnimatedChartValues<K>> createState() =>
+      _GymAnimatedChartValuesState<K>();
+}
+
+class _GymAnimatedChartValuesState<K> extends State<GymAnimatedChartValues<K>> {
+  late Map<K, double> _target = Map.of(widget.values);
+  late Map<K, double> _painted = {for (final key in _target.keys) key: 0};
+
+  @override
+  void didUpdateWidget(covariant GymAnimatedChartValues<K> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!mapEquals(_target, widget.values)) _target = Map.of(widget.values);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (GymMotion.reduceMotion(context)) {
+      _painted = _target;
+      return widget.builder(context, _target);
+    }
+    return TweenAnimationBuilder<Map<K, double>>(
+      tween: _ChartValuesTween<K>(begin: _painted, end: _target),
+      duration: GymMotion.visualization,
+      curve: GymMotion.enterCurve,
+      builder: (context, values, _) {
+        _painted = values;
+        return widget.builder(context, values);
+      },
+    );
+  }
+}
+
+class _ChartValuesTween<K> extends Tween<Map<K, double>> {
+  _ChartValuesTween({required super.begin, required super.end});
+
+  @override
+  Map<K, double> lerp(double t) => {
+    for (final entry in end!.entries)
+      entry.key: lerpDouble(begin![entry.key] ?? 0, entry.value, t)!,
+  };
+}
 
 /// Runs a screen's entrance from one controller so visual hierarchy stays in
 /// order even when individual sections rebuild as their data arrives.
@@ -103,9 +162,10 @@ class _GymMotionScopeState extends State<GymMotionScope>
   }
 
   void _tryStart() {
-    if (_played || _scheduled || !widget.active) return;
-
     if (GymMotion.reduceMotion(context)) {
+      _startTimer?.cancel();
+      _scheduled = false;
+      _controller.stop();
       _controller.value = 1;
       _played = true;
       if (widget.playOnceKey case final key?) {
@@ -113,6 +173,8 @@ class _GymMotionScopeState extends State<GymMotionScope>
       }
       return;
     }
+
+    if (_played || _scheduled || !widget.active) return;
 
     if (!TickerMode.valuesOf(context).enabled) return;
     _scheduled = true;
@@ -268,13 +330,16 @@ class _GymEntranceState extends State<GymEntrance>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_played || _scheduled) return;
-
     if (GymMotion.reduceMotion(context)) {
+      _delayTimer?.cancel();
+      _scheduled = false;
+      _controller.stop();
       _controller.value = 1;
       _played = true;
       return;
     }
+
+    if (_played || _scheduled) return;
 
     if (TickerMode.valuesOf(context).enabled) {
       _scheduled = true;
@@ -295,6 +360,11 @@ class _GymEntranceState extends State<GymEntrance>
 
   void _play() {
     if (!mounted || _played) return;
+    if (GymMotion.reduceMotion(context)) {
+      _controller.value = 1;
+      _played = true;
+      return;
+    }
     _played = true;
     _controller.forward();
   }
@@ -346,6 +416,7 @@ class GymStableValueBuilder extends StatefulWidget {
   final Curve curve;
   final Widget? child;
   final GymMotionValueBuilder builder;
+
   /// Starts [delay] only after the nearest screen entrance has completed.
   final bool waitForEntrance;
 
@@ -442,12 +513,12 @@ class _GymStableValueBuilderState extends State<GymStableValueBuilder>
   }
 
   void _tryStart() {
-    if (_scheduled || _controller.isAnimating || _isAtTarget) return;
-
     if (GymMotion.reduceMotion(context)) {
       _jumpToEnd();
       return;
     }
+
+    if (_scheduled || _controller.isAnimating || _isAtTarget) return;
 
     if (_entrance != null && !_entrance!.isCompleted) return;
     if (!TickerMode.valuesOf(context).enabled) return;
@@ -480,6 +551,7 @@ class _GymStableValueBuilderState extends State<GymStableValueBuilder>
 
   void _jumpToEnd() {
     _delayTimer?.cancel();
+    _controller.stop();
     _scheduled = false;
     _isFirstRun = false;
     _begin = _end;
