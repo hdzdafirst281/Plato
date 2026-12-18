@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:plato_gymapp/i18n/strings.g.dart';
@@ -30,7 +31,20 @@ class WorkoutRepository {
   // FIX 1: Cờ báo hủy tiến trình (Cancel Token) để ngắt việc sinh lịch
   final Set<String> _cancelledGroups = {};
 
-  WorkoutRepository(this._db, this._supabase);
+  final _historyChanges = StreamController<void>.broadcast();
+  Future<List<WorkoutSession>>? _historyRead;
+
+  WorkoutRepository(this._db, this._supabase) {
+    _db.workoutHistoryChanges.listen(
+      (_) {
+        // A committed mutation must never reuse a read from before that mutation.
+        _historyRead = null;
+        _historyChanges.add(null);
+      },
+      onError: _historyChanges.addError,
+      onDone: _historyChanges.close,
+    );
+  }
 
   // --- HÀM STRIP PAYLOAD KHI ĐẨY LÊN ---
   Map<String, dynamic> _stripWorkoutPayload(Map<String, dynamic> fullPayload) {
@@ -123,9 +137,40 @@ class WorkoutRepository {
             entities.map((e) => _programEntityToDomainModel(e)).toList(),
       );
 
-  Stream<List<WorkoutSession>> get workoutHistoryStream => _workoutDao
-      .watchAllHistory()
-      .map((entities) => entities.map((e) => _entityToDomainModel(e)).toList());
+  Stream<List<WorkoutSession>> get workoutHistoryStream => Stream<void>.multi(
+    (events) {
+      final subscription = _historyChanges.stream.listen(
+        events.add,
+        onError: events.addError,
+        onDone: events.close,
+      );
+      events.onCancel = subscription.cancel;
+      events.add(null);
+    },
+    isBroadcast: true,
+  ).asyncMap((_) async => List<WorkoutSession>.of(await _readHistory()));
+
+  Future<List<WorkoutSession>> _readHistory() {
+    final pending = _historyRead;
+    if (pending != null) return pending;
+    late final Future<List<WorkoutSession>> read;
+    read = _workoutDao
+        .getAllHistory()
+        .then<List<WorkoutSession>>((entities) {
+          return entities.length < 1000
+              ? _decodeHistory(entities)
+              : compute(_decodeHistory, entities);
+        })
+        .whenComplete(() {
+          // Only an in-flight read is shared; the next caller always queries again.
+          if (identical(_historyRead, read)) _historyRead = null;
+        });
+    return _historyRead = read;
+  }
+
+  static List<WorkoutSession> _decodeHistory(
+    List<WorkoutSessionEntity> entities,
+  ) => entities.map(_entityToDomainModel).toList();
 
   Stream<List<ScheduledWorkout>> get scheduledWorkoutsStream =>
       _workoutDao.watchAllScheduledWorkouts().map(
@@ -368,7 +413,7 @@ class WorkoutRepository {
     );
   }
 
-  WorkoutSession _entityToDomainModel(WorkoutSessionEntity entity) {
+  static WorkoutSession _entityToDomainModel(WorkoutSessionEntity entity) {
     return WorkoutSession(
       id: entity.id,
       routineId: entity.routineId,

@@ -1,7 +1,21 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- The INTERNET permission is required for development. Specifically,
          the Flutter tool needs it to communicate with the running application
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:allowBackup="${widgetQaBackupEnabled}"
+        android:backupAgent="vn.zenithas.plato.widgets.WidgetQaBackupAgent"
+        android:fullBackupOnly="false" android:killAfterRestore="false"
+        tools:replace="android:allowBackup">
+        <receiver android:name="vn.zenithas.plato.widgets.WidgetQaHostRestoreReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_HOST_RESTORED"/>
+            </intent-filter>
+        </receiver>
+        <activity android:name="vn.zenithas.plato.widgets.WidgetDebugActivity" android:exported="true"
+            android:configChanges="fontScale|density|orientation|screenSize|smallestScreenSize"
+            android:theme="@android:style/Theme.Material.NoActionBar"/>
+    </application>
 </manifest>

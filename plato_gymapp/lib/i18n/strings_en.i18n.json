@@ -1518,5 +1518,21 @@
     "suppressed_daily_limit": "The daily reminder limit is full.",
     "suppressed_deadline_expired": "The useful reminder window has passed.",
     "suppressed_queue_limit": "The device reminder queue is full."
+  },
+  "home_widgets": {
+    "title_square": "Plato Streak 2×2",
+    "title_compact": "Plato Streak 2×1",
+    "description_square": "Your weekly streak and rank, with a quick workout shortcut.",
+    "description_compact": "Your weekly workout streak at a glance.",
+    "lbl_streak_unit": "wk",
+    "btn_quick_workout": "Quick workout",
+    "state_setup_required": "Complete Plato setup",
+    "state_no_history": "No qualifying workout yet",
+    "state_pending": "No workout this week",
+    "state_active": "Worked out this week",
+    "state_unavailable": "Open Plato to refresh",
+    "semantics_streak": "{weeks} consecutive weeks. {status}. Rank: {rank}.",
+    "semantics_open_workout": "Open Workout",
+    "semantics_start_empty_workout": "Start an empty workout"
   }
 }

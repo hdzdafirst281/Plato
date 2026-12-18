@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
+import '../../features/home_widgets/presentation/home_widget_launch_host.dart';
 import 'dart:ui';
 import 'package:plato_gymapp/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -400,10 +401,12 @@ class AppRouter {
                           ); // Gọi abortTour an toàn
                         }
                       },
-                      child: _GlobalPlayerWrapper(
-                        showcaseContext: showcaseContext,
-                        state: state,
-                        child: shellChild,
+                      child: HomeWidgetLaunchHost(
+                        child: _GlobalPlayerWrapper(
+                          showcaseContext: showcaseContext,
+                          state: state,
+                          child: shellChild,
+                        ),
                       ),
                     );
                   },

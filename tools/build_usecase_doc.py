@@ -343,13 +343,19 @@ def build_document(
         if heading_id != uc_id or heading_title != entry["title"]:
             raise ValueError(f"Source heading differs from index: {source}")
         _write_heading(uc_headings[uc_id], f"{uc_id}: {entry['title']}")
+        detail_table = document.tables[8 + position]
         _populate_detail_table(
-            document.tables[8 + position],
+            detail_table,
             uc_id,
             entry["title"],
             sections,
             spec["usecases"][uc_id],
         )
+        # Keep the UC heading with its identifying rows after content expands.
+        for row in detail_table.rows[:3]:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
 
     document.core_properties.title = "Đặc tả Use Case Plato"
     document.core_properties.subject = "Đặc tả 31 Use Case của ứng dụng Plato"

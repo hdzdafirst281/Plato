@@ -75,7 +75,8 @@ usecases:
   UC01:
     summary: 'Thực hiện onboarding: nhập thông tin cá nhân, mục tiêu tập luyện và dinh dưỡng, chấn thương,
       dị ứng và chế độ ăn. Người dùng đồng ý Điều khoản/EULA; hệ thống tính BMR, TDEE, calories/macro,
-      dùng kế hoạch cân bằng mặc định, lưu các hạn chế ăn uống để sàng lọc thực phẩm và tự động lưu Program phù hợp.'
+      dùng kế hoạch cân bằng mặc định, lưu các hạn chế ăn uống để sàng lọc thực phẩm và tự động lưu Program phù hợp.
+      Yêu cầu từ widget Android chờ hoàn tất thiết lập và khôi phục buổi dở trước khi điều hướng.'
     importance: Cao
     type: essential
     supporting_actor: Không có
@@ -91,6 +92,7 @@ usecases:
     summary: Kiểm tra kết nối và email đã đăng ký, gửi OTP, xác thực và đăng nhập. Hệ thống khôi phục hoặc
       hợp nhất dữ liệu cloud được hỗ trợ, gồm hồ sơ với avatar/tùy chọn đơn vị, gamification, lịch sử tập,
       Routine và cấu hình dinh dưỡng; không gồm nhật ký bữa ăn/nước theo ngày, lịch đã lên và dữ liệu tùy chỉnh chỉ lưu local.
+      Widget bị vô hiệu hóa cache trong lúc đổi ngữ cảnh tài khoản và đọc lại dữ liệu local sau chuyển đổi.
     importance: Cao
     type: essential
     supporting_actor: Supabase – kiểm tra sự tồn tại của tài khoản, tiếp nhận yêu cầu gửi Email OTP, xác
@@ -348,9 +350,11 @@ usecases:
     summary: Xem Calendar theo Tháng/Năm/Nhiều Năm và streak; quản lý lịch tương lai gắn Routine với
       ngày, màu, giờ, múi giờ, quy tắc lặp và nhắc trước 15/30/60 phút. Streak chỉ tính buổi đã kết thúc
       có hiệp hợp lệ theo tuần bắt đầu thứ Hai; tối đa bốn nhắc lịch tập được bật trong cùng ngày.
+      Widget Android 2×2/2×1 hiển thị cùng chuỗi tuần, trạng thái đã tập và nhận diện Plato;
+      bản 2×2 thêm huy hiệu Rank đã lưu và nút Tập nhanh, không tự tính lại Rank.
     importance: Trung Bình
     type: essential
-    supporting_actor: Không có
+    supporting_actor: Hệ điều hành Android – lưu trữ và hiển thị widget màn hình chính.
     offstage_actor: Không có
     relationships:
       entry_point: '1. Nút Lịch trên màn hình Hồ sơ.
@@ -359,7 +363,9 @@ usecases:
 
         3. Nút tạo lịch tại chi tiết ngày hiện tại hoặc ngày tương lai.
 
-        4. Nút sửa và xóa trên thẻ lịch tập tương lai.'
+        4. Nút sửa và xóa trên thẻ lịch tập tương lai.
+
+        5. Widget chuỗi 2×2 hoặc 2×1 trên màn hình chính Android.'
       association: Người dùng – trực tiếp xem, tạo, sửa và xóa lịch tập.
       include: Không có
       extend: '1. Quản lý Routine (UC12) – được kích hoạt có điều kiện khi người dùng chọn Routine để
@@ -377,6 +383,8 @@ usecases:
       được giữ là null thay vì tự ghi giá trị dự phòng.
       Hệ thống cảnh báo ngưỡng tạ theo e1RM 30 ngày, tính volume/PR/XP và giới hạn XP workout 300/ngày.
       Sau khi lưu, Workout Rewards làm mới và tự nhận quest/rương đủ điều kiện trước khi mở tổng kết.
+      Tập nhanh từ widget 2×2 dùng cùng luồng xung đột buổi dở và quyền chạy nền; chỉ tạo buổi trống
+      sau xác nhận. Chạm thân widget chỉ mở Workout và giữ nguyên buổi hiện tại.
     importance: Cao
     type: essential
     supporting_actor: Hệ điều hành thiết bị – hỗ trợ theo dõi buổi tập ở nền và hiển thị thông báo tiến
@@ -389,7 +397,9 @@ usecases:
 
         3. Thanh buổi tập thu nhỏ hoặc thông báo của buổi tập đang diễn ra.
 
-        4. Tác vụ khôi phục buổi tập đang dở khi ứng dụng khởi động.'
+        4. Tác vụ khôi phục buổi tập đang dở khi ứng dụng khởi động.
+
+        5. Nút Tập nhanh trên widget Android 2×2 sau khi ứng dụng sẵn sàng.'
       association: '1. Người dùng.
 
         2. Hệ điều hành thiết bị.'
@@ -635,6 +645,7 @@ usecases:
     summary: Xem Rank/RP, chu kỳ 45 ngày, vùng thăng/giữ/hạ và lịch sử. Kết quả chu kỳ mới nhất chưa xem
       hiển thị dialog; mỗi set hoàn tất cho 1 RP, tối đa 40 RP/ngày, với ngưỡng theo từng Rank. Có thể nhắc
       lúc 10:00 D-3, chuyển sớm D-4/D-5 nếu ngày dự kiến quá tải thông báo.
+      Widget 2×2 chỉ phản chiếu huy hiệu và tên Rank đã lưu; việc hiển thị không audit chu kỳ hay cộng điểm.
     importance: Thấp
     type: essential
     supporting_actor: Không có
@@ -651,6 +662,8 @@ usecases:
   UC28:
     summary: Chọn theme System/Light/Dark, ngôn ngữ Việt/Anh và độc lập các đơn vị kg/lb, lít/gallon Mỹ,
       km/m, cm/in, g/oz. Theme/ngôn ngữ lưu cấp thiết bị; đơn vị nằm trong hồ sơ và được yêu cầu đồng bộ qua measurement_units.
+      Nhãn và mô tả trợ năng widget theo ngôn ngữ app; tên/mô tả/preview trong bộ chọn phụ thuộc
+      ngôn ngữ hệ điều hành và launcher. Widget giữ bảng màu tối và quầng sáng theo chuỗi đã duyệt.
     importance: Thấp
     type: essential
     supporting_actor: Hệ điều hành thiết bị – cung cấp chế độ giao diện và ngôn ngữ thiết bị khi hệ thống
@@ -706,6 +719,8 @@ usecases:
       cố giữ tối đa ba, không vượt bốn thông báo OS/ngày; ưu tiên nhắc workout, có thể dời/lược bỏ tự động,
       dùng kênh không âm thanh. Lựa chọn chạy nền trong Settings được giữ nguyên và kết thúc luồng hỏi lần đầu;
       in-app notification không dùng ngân sách OS, từ chối quyền không chặn nghiệp vụ chính.
+      Widget dùng nhánh riêng trong dispatcher hiện hữu, cập nhật local theo sự kiện và tác vụ theo giờ
+      do Android điều phối, độc lập công tắc thông báo; không thêm dịch vụ nền, exact alarm hay tải cloud.
     importance: Trung bình
     type: essential
     supporting_actor: Hệ điều hành thiết bị – quản lý quyền Thông báo (Notification), quyền Hoạt động
@@ -716,7 +731,10 @@ usecases:
 
         2. Thao tác bắt đầu buổi tập lần đầu trong Thực hiện và hoàn tất buổi tập (UC15).
 
-        3. Thay đổi dữ liệu lịch tập, phục hồi, nước, streak, Rank hoặc mốc không hoạt động.'
+        3. Thay đổi dữ liệu lịch tập, phục hồi, nước, streak, Rank hoặc mốc không hoạt động.
+
+        4. Thêm, đổi kích thước, khôi phục hoặc xóa widget; sự kiện giờ/múi giờ, khởi động máy
+        và tác vụ làm mới do Android cho phép.'
       association: '1. Người dùng.
 
         2. Hệ điều hành thiết bị.'

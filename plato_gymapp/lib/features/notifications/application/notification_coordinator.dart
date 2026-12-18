@@ -141,7 +141,7 @@ class NotificationCoordinator extends ChangeNotifier
     );
   }
 
-  Future<void> initialize() async {
+  Future<void> initialize({bool waitForInitialReconcile = true}) async {
     instance = this;
     _initialized = true;
     WidgetsBinding.instance.addObserver(this);
@@ -165,11 +165,16 @@ class NotificationCoordinator extends ChangeNotifier
     _subscriptions.add(
       workouts.routinesStream.listen((_) => requestReconcile()),
     );
-    // Persist OS requests before initialization returns, not after a Dart timer.
-    try {
-      await reconcileNow();
-    } catch (error) {
+    // Start immediately; foreground boot must not wait on a killed engine's lease.
+    final initialReconcile = Future<void>.sync(reconcileNow).catchError((
+      Object error,
+    ) {
       debugPrint('Initial reminder scheduling failed: $error');
+    });
+    if (waitForInitialReconcile) {
+      await initialReconcile;
+    } else {
+      unawaited(initialReconcile);
     }
   }
 

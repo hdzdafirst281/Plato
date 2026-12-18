@@ -383,8 +383,16 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final isTablet = ResponsiveBreakpoints.of(context).largerThan(MOBILE);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _buildWorkoutBody(
+      context,
+      isTablet:
+          constraints.maxWidth >=
+          800 * MediaQuery.textScalerOf(context).scale(1),
+    ),
+  );
+
+  Widget _buildWorkoutBody(BuildContext context, {required bool isTablet}) {
     final colorScheme = Theme.of(context).colorScheme;
 
     // [FIX PERF 1]: Thay vì watch toàn bộ state, chỉ lắng nghe đúng các list cần thiết
@@ -549,9 +557,11 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     );
   }
 
-  Widget _buildSharedTopPanel(BuildContext context, ColorScheme colorScheme) {
-    final isTablet = ResponsiveBreakpoints.of(context).largerThan(MOBILE);
-
+  Widget _buildSharedTopPanel(
+    BuildContext context,
+    ColorScheme colorScheme, {
+    required bool isTablet,
+  }) {
     Widget startBtn = ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: colorScheme.primary,
@@ -709,7 +719,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(24),
-      child: _buildSharedTopPanel(context, colorScheme),
+      child: _buildSharedTopPanel(context, colorScheme, isTablet: true),
     );
   }
 
@@ -812,7 +822,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         if (!isTablet && index == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 24),
-            child: _buildSharedTopPanel(context, colorScheme),
+            child: _buildSharedTopPanel(context, colorScheme, isTablet: false),
           );
         }
 

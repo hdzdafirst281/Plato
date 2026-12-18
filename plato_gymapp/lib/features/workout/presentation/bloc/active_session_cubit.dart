@@ -46,6 +46,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
   final ExerciseRepository _exerciseRepo;
 
   static const _uuid = Uuid();
+  late final Future<void> draftReady;
 
   // Bắt buộc khai báo để Mixin có thể sử dụng
   @override
@@ -68,7 +69,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
       }
     });
 
-    loadDraftFromDisk();
+    draftReady = loadDraftFromDisk();
   }
 
   @override

@@ -4,9 +4,9 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 2
-/// Strings: 2956 (1478 per locale)
+/// Strings: 2984 (1492 per locale)
 ///
-/// Built on 2026-11-12 at 10:02 UTC
+/// Built on 2026-12-17 at 14:54 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -171,6 +171,7 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	late final _StringsWorkoutEn workout = _StringsWorkoutEn._(_root);
 	late final _StringsWorkoutRewardsEn workout_rewards = _StringsWorkoutRewardsEn._(_root);
 	late final _StringsNotificationsEn notifications = _StringsNotificationsEn._(_root);
+	late final _StringsHomeWidgetsEn home_widgets = _StringsHomeWidgetsEn._(_root);
 }
 
 // Path: auth
@@ -1838,6 +1839,29 @@ class _StringsNotificationsEn {
 	String get suppressed_queue_limit => 'The device reminder queue is full.';
 }
 
+// Path: home_widgets
+class _StringsHomeWidgetsEn {
+	_StringsHomeWidgetsEn._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	String get title_square => 'Plato Streak 2×2';
+	String get title_compact => 'Plato Streak 2×1';
+	String get description_square => 'Your weekly streak and rank, with a quick workout shortcut.';
+	String get description_compact => 'Your weekly workout streak at a glance.';
+	String get lbl_streak_unit => 'wk';
+	String get btn_quick_workout => 'Quick workout';
+	String get state_setup_required => 'Complete Plato setup';
+	String get state_no_history => 'No qualifying workout yet';
+	String get state_pending => 'No workout this week';
+	String get state_active => 'Worked out this week';
+	String get state_unavailable => 'Open Plato to refresh';
+	String semantics_streak({required Object weeks, required Object status, required Object rank}) => '${weeks} consecutive weeks. ${status}. Rank: ${rank}.';
+	String get semantics_open_workout => 'Open Workout';
+	String get semantics_start_empty_workout => 'Start an empty workout';
+}
+
 // Path: <root>
 class _StringsVi extends Translations {
 	/// You can call this constructor and build your own translation instance of this locale.
@@ -1887,6 +1911,7 @@ class _StringsVi extends Translations {
 	@override late final _StringsWorkoutVi workout = _StringsWorkoutVi._(_root);
 	@override late final _StringsWorkoutRewardsVi workout_rewards = _StringsWorkoutRewardsVi._(_root);
 	@override late final _StringsNotificationsVi notifications = _StringsNotificationsVi._(_root);
+	@override late final _StringsHomeWidgetsVi home_widgets = _StringsHomeWidgetsVi._(_root);
 }
 
 // Path: auth
@@ -3554,6 +3579,29 @@ class _StringsNotificationsVi extends _StringsNotificationsEn {
 	@override String get suppressed_queue_limit => 'Hàng đợi lời nhắc trên thiết bị đã đầy.';
 }
 
+// Path: home_widgets
+class _StringsHomeWidgetsVi extends _StringsHomeWidgetsEn {
+	_StringsHomeWidgetsVi._(_StringsVi root) : this._root = root, super._(root);
+
+	@override final _StringsVi _root; // ignore: unused_field
+
+	// Translations
+	@override String get title_square => 'Chuỗi Plato 2×2';
+	@override String get title_compact => 'Chuỗi Plato 2×1';
+	@override String get description_square => 'Chuỗi tập theo tuần và hạng hiện tại, kèm lối tắt tập nhanh.';
+	@override String get description_compact => 'Xem nhanh chuỗi tập theo tuần của bạn.';
+	@override String get lbl_streak_unit => 'tuần';
+	@override String get btn_quick_workout => 'Tập nhanh';
+	@override String get state_setup_required => 'Hoàn tất thiết lập Plato';
+	@override String get state_no_history => 'Chưa có buổi tập hợp lệ';
+	@override String get state_pending => 'Chưa tập tuần này';
+	@override String get state_active => 'Đã tập tuần này';
+	@override String get state_unavailable => 'Mở Plato để cập nhật';
+	@override String semantics_streak({required Object weeks, required Object status, required Object rank}) => 'Chuỗi ${weeks} tuần liên tiếp. ${status}. Hạng: ${rank}.';
+	@override String get semantics_open_workout => 'Mở màn hình Tập luyện';
+	@override String get semantics_start_empty_workout => 'Bắt đầu buổi tập trống';
+}
+
 /// Flat map(s) containing all translations.
 /// Only for edge cases! For simple maps, use the map function of this library.
 
@@ -5038,6 +5086,20 @@ extension on Translations {
 			case 'notifications.suppressed_daily_limit': return 'The daily reminder limit is full.';
 			case 'notifications.suppressed_deadline_expired': return 'The useful reminder window has passed.';
 			case 'notifications.suppressed_queue_limit': return 'The device reminder queue is full.';
+			case 'home_widgets.title_square': return 'Plato Streak 2×2';
+			case 'home_widgets.title_compact': return 'Plato Streak 2×1';
+			case 'home_widgets.description_square': return 'Your weekly streak and rank, with a quick workout shortcut.';
+			case 'home_widgets.description_compact': return 'Your weekly workout streak at a glance.';
+			case 'home_widgets.lbl_streak_unit': return 'wk';
+			case 'home_widgets.btn_quick_workout': return 'Quick workout';
+			case 'home_widgets.state_setup_required': return 'Complete Plato setup';
+			case 'home_widgets.state_no_history': return 'No qualifying workout yet';
+			case 'home_widgets.state_pending': return 'No workout this week';
+			case 'home_widgets.state_active': return 'Worked out this week';
+			case 'home_widgets.state_unavailable': return 'Open Plato to refresh';
+			case 'home_widgets.semantics_streak': return ({required Object weeks, required Object status, required Object rank}) => '${weeks} consecutive weeks. ${status}. Rank: ${rank}.';
+			case 'home_widgets.semantics_open_workout': return 'Open Workout';
+			case 'home_widgets.semantics_start_empty_workout': return 'Start an empty workout';
 			default: return null;
 		}
 	}
@@ -6524,6 +6586,20 @@ extension on _StringsVi {
 			case 'notifications.suppressed_daily_limit': return 'Đã đạt giới hạn lời nhắc trong ngày.';
 			case 'notifications.suppressed_deadline_expired': return 'Khung thời gian hữu ích của lời nhắc đã qua.';
 			case 'notifications.suppressed_queue_limit': return 'Hàng đợi lời nhắc trên thiết bị đã đầy.';
+			case 'home_widgets.title_square': return 'Chuỗi Plato 2×2';
+			case 'home_widgets.title_compact': return 'Chuỗi Plato 2×1';
+			case 'home_widgets.description_square': return 'Chuỗi tập theo tuần và hạng hiện tại, kèm lối tắt tập nhanh.';
+			case 'home_widgets.description_compact': return 'Xem nhanh chuỗi tập theo tuần của bạn.';
+			case 'home_widgets.lbl_streak_unit': return 'tuần';
+			case 'home_widgets.btn_quick_workout': return 'Tập nhanh';
+			case 'home_widgets.state_setup_required': return 'Hoàn tất thiết lập Plato';
+			case 'home_widgets.state_no_history': return 'Chưa có buổi tập hợp lệ';
+			case 'home_widgets.state_pending': return 'Chưa tập tuần này';
+			case 'home_widgets.state_active': return 'Đã tập tuần này';
+			case 'home_widgets.state_unavailable': return 'Mở Plato để cập nhật';
+			case 'home_widgets.semantics_streak': return ({required Object weeks, required Object status, required Object rank}) => 'Chuỗi ${weeks} tuần liên tiếp. ${status}. Hạng: ${rank}.';
+			case 'home_widgets.semantics_open_workout': return 'Mở màn hình Tập luyện';
+			case 'home_widgets.semantics_start_empty_workout': return 'Bắt đầu buổi tập trống';
 			default: return null;
 		}
 	}

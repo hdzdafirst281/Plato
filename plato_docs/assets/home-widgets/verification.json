@@ -1,0 +1,548 @@
+{
+  "date": "2026-12-18",
+  "acceptance": {
+    "source": "User reported stable physical-phone testing and requested feature closure",
+    "modelApiLauncher": "not provided; not invented"
+  },
+  "flutter": {
+    "suitePassed": 376,
+    "fixtureExportPassed": 1,
+    "assetConsistencyPassed": 1,
+    "docsToolTestsPassed": 10
+  },
+  "analysis": {
+    "widgetScope": "No issues found",
+    "extendedScopeBaselineInfos": 3,
+    "baselineLocations": [
+      "workout_components.dart Matrix4.scale animation",
+      "workout_screen.dart duplicateRoutine catchError context (two infos)"
+    ]
+  },
+  "build": {
+    "debugSeconds": 46.8,
+    "releaseSeconds": 69.1,
+    "release": {
+      "sha256": "789223f0172f3de66b4613f11abeca5fe096d989e302361cc9bcc686435e9468",
+      "bytes": 97731578,
+      "package": "vn.zenithas.plato.widgetrelease",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "entryPoint": "lib/main.dart",
+      "releaseR8": true,
+      "debuggable": false,
+      "allowBackup": false,
+      "qaActivitiesAndChecksAbsent": true,
+      "qaAotFixtureAbsent": true,
+      "arm64AndX64AotPresent": true,
+      "caption": "tuần",
+      "sources": {
+        "WidgetRenderer.kt": "929cb47f18a1fde6a66ecec22deffdf4d2474ce5f730ddcd69f63b4731c0dac1",
+        "WidgetRuntime.kt": "19c3a3c76f9de48cb4c31439bce8fd0d56bb84682a5d1f8bd4205464888079db",
+        "SnapshotDisplay.kt": "06a834b53765ce6be8d5ff03f8e212877e4f7dc5cc97b810b5918e229eaf8d89"
+      }
+    }
+  },
+  "native": {
+    "contractCases": 2600,
+    "uiCases": 336,
+    "cacheIntentCases": 25,
+    "totalCases": 2961,
+    "contractMatrices": [
+      {
+        "api": 24,
+        "caseCount": 650,
+        "summary": {
+          "probeVersion": 2,
+          "failures": 0,
+          "width": 130,
+          "squareHeight": 110,
+          "compactHeight": 50,
+          "fontScale": 2,
+          "durationMs": 10655,
+          "sdk": 24,
+          "avd": "Plato_P5_API24",
+          "density": "Physical density: 320",
+          "offsetMinutes": 420
+        },
+        "dispatch": {
+          "completed": true,
+          "turns": 650,
+          "maxBatchMs": 240,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        }
+      },
+      {
+        "api": 24,
+        "caseCount": 650,
+        "summary": {
+          "probeVersion": 2,
+          "failures": 0,
+          "width": 304,
+          "squareHeight": 233,
+          "compactHeight": 108,
+          "fontScale": 1,
+          "durationMs": 12294,
+          "sdk": 24,
+          "avd": "Plato_P5_API24",
+          "density": "Physical density: 320",
+          "offsetMinutes": 420
+        },
+        "dispatch": {
+          "completed": true,
+          "turns": 650,
+          "maxBatchMs": 256,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        }
+      },
+      {
+        "api": 37,
+        "caseCount": 650,
+        "summary": {
+          "probeVersion": 2,
+          "failures": 0,
+          "width": 130,
+          "squareHeight": 110,
+          "compactHeight": 50,
+          "fontScale": 2,
+          "durationMs": 39372,
+          "sdk": 37,
+          "avd": "Plato_P5_API37.0",
+          "density": "Physical density: 320",
+          "offsetMinutes": 420
+        },
+        "dispatch": {
+          "completed": true,
+          "turns": 650,
+          "maxBatchMs": 675,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        }
+      },
+      {
+        "api": 37,
+        "caseCount": 650,
+        "summary": {
+          "probeVersion": 2,
+          "failures": 0,
+          "width": 304,
+          "squareHeight": 233,
+          "compactHeight": 108,
+          "fontScale": 1,
+          "durationMs": 23328,
+          "sdk": 37,
+          "avd": "Plato_P5_API37.0",
+          "density": "Physical density: 320",
+          "offsetMinutes": 420
+        },
+        "dispatch": {
+          "completed": true,
+          "turns": 650,
+          "maxBatchMs": 741,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        }
+      }
+    ],
+    "uiMatrices": [
+      {
+        "fontScale": 1,
+        "layoutCases": 168,
+        "brightnessGroups": 14,
+        "cachedCaptionUpgrade": [
+          {
+            "locale": "vi",
+            "old": "tuần liên tiếp",
+            "actual": "tuần",
+            "pass": true
+          },
+          {
+            "locale": "en",
+            "old": "week streak",
+            "actual": "wk",
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "dispatch": {
+          "completed": true,
+          "turns": 210,
+          "maxBatchMs": 577,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        },
+        "unchangedPngs": 20
+      },
+      {
+        "fontScale": 2,
+        "layoutCases": 168,
+        "brightnessGroups": 14,
+        "cachedCaptionUpgrade": [
+          {
+            "locale": "vi",
+            "old": "tuần liên tiếp",
+            "actual": "tuần",
+            "pass": true
+          },
+          {
+            "locale": "en",
+            "old": "week streak",
+            "actual": "wk",
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "dispatch": {
+          "completed": true,
+          "turns": 210,
+          "maxBatchMs": 584,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        },
+        "unchangedPngs": 20
+      }
+    ],
+    "cache": {
+      "cases": [
+        {
+          "name": "valid candidate promotes atomically",
+          "pass": true
+        },
+        {
+          "name": "out-of-order same-scope worker cannot replace newer cache",
+          "pass": true
+        },
+        {
+          "name": "read error retains fresh known data in same context",
+          "pass": true
+        },
+        {
+          "name": "switch clears cached data before new account is read",
+          "pass": true
+        },
+        {
+          "name": "new scope may publish",
+          "pass": true
+        },
+        {
+          "name": "old account worker cannot overwrite new-account cache",
+          "pass": true
+        },
+        {
+          "name": "malformed candidate cannot poison usable cache",
+          "pass": true
+        },
+        {
+          "name": "forged ordering metadata rejected",
+          "pass": true
+        },
+        {
+          "name": "reset hides all previous data",
+          "pass": true
+        },
+        {
+          "name": "failed wipe cannot restore a known cache",
+          "pass": true
+        },
+        {
+          "name": "truncated JSON safely becomes neutral",
+          "pass": true
+        },
+        {
+          "name": "old-week candidate is never displayed",
+          "pass": true
+        },
+        {
+          "name": "locale change invalidates old-language cache",
+          "pass": true
+        },
+        {
+          "name": "owned body intent accepted",
+          "pass": true
+        },
+        {
+          "name": "later real delivery has a new nonce",
+          "pass": true
+        },
+        {
+          "name": "owned square quick intent accepted",
+          "pass": true
+        },
+        {
+          "name": "reject wrong scheme",
+          "pass": true
+        },
+        {
+          "name": "reject wrong action",
+          "pass": true
+        },
+        {
+          "name": "reject query payload",
+          "pass": true
+        },
+        {
+          "name": "reject fragment payload",
+          "pass": true
+        },
+        {
+          "name": "reject invalid id",
+          "pass": true
+        },
+        {
+          "name": "reject unowned id",
+          "pass": true
+        },
+        {
+          "name": "reject history replay",
+          "pass": true
+        },
+        {
+          "name": "reject compact quick action",
+          "pass": true
+        },
+        {
+          "name": "widget URI removed before Flutter routing",
+          "pass": true
+        }
+      ],
+      "failures": 0
+    },
+    "cancellation": {
+      "completed": false,
+      "turns": 6,
+      "maxBatchMs": 527,
+      "receiverProbeTurn": 3,
+      "receiverDispatchedDuringChecks": true
+    },
+    "osReleaseHost": {
+      "sha256": "789223f0172f3de66b4613f11abeca5fe096d989e302361cc9bcc686435e9468",
+      "bytes": 97731578,
+      "package": "vn.zenithas.plato.widgetrelease",
+      "minSdk": 24,
+      "targetSdk": 36,
+      "entryPoint": "lib/main.dart",
+      "releaseR8": true,
+      "debuggable": false,
+      "allowBackup": false,
+      "qaActivitiesAndChecksAbsent": true,
+      "arm64AndX64AotPresent": true,
+      "caption": "tuần",
+      "sources": {
+        "WidgetRenderer.kt": "929cb47f18a1fde6a66ecec22deffdf4d2474ce5f730ddcd69f63b4731c0dac1",
+        "WidgetRuntime.kt": "19c3a3c76f9de48cb4c31439bce8fd0d56bb84682a5d1f8bd4205464888079db",
+        "SnapshotDisplay.kt": "06a834b53765ce6be8d5ff03f8e212877e4f7dc5cc97b810b5918e229eaf8d89"
+      },
+      "widgetIds": [
+        4,
+        5
+      ],
+      "nativeCaptionBothSizes": true,
+      "osHost": true,
+      "completed": true,
+      "qaHostBindingsRemoved": true
+    },
+    "realHostResize": [
+      {
+        "label": "api37-release-minimum-font2",
+        "sdk": 37,
+        "boundsPx": [
+          [
+            16,
+            64,
+            276,
+            284
+          ],
+          [
+            16,
+            300,
+            276,
+            400
+          ]
+        ],
+        "density": 2.0,
+        "quickHitHeightDp": 48.0,
+        "pass": true
+      },
+      {
+        "label": "api37-release-wide",
+        "sdk": 37,
+        "boundsPx": [
+          [
+            16,
+            64,
+            624,
+            530
+          ],
+          [
+            16,
+            546,
+            624,
+            762
+          ]
+        ],
+        "density": 2.0,
+        "quickHitHeightDp": 48.0,
+        "pass": true
+      },
+      {
+        "label": "api37-release-maximum-font2",
+        "sdk": 37,
+        "boundsPx": [
+          [
+            16,
+            64,
+            736,
+            664
+          ],
+          [
+            16,
+            680,
+            736,
+            1000
+          ]
+        ],
+        "density": 2.0,
+        "quickHitHeightDp": 48.0,
+        "pass": true
+      },
+      {
+        "label": "eight-real-widget-instances",
+        "sdk": 37,
+        "ids": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "responsiveSizeMap": true,
+        "pass": true
+      },
+      {
+        "label": "delete-last-widget",
+        "sdk": 37,
+        "ids": [],
+        "pass": true
+      },
+      {
+        "label": "api37-release-readded",
+        "sdk": 37,
+        "boundsPx": [
+          [
+            16,
+            64,
+            360,
+            512
+          ],
+          [
+            16,
+            528,
+            360,
+            736
+          ]
+        ],
+        "density": 2.0,
+        "quickHitHeightDp": 48.0,
+        "pass": true
+      },
+      {
+        "label": "re-added-new-owned-ids",
+        "sdk": 37,
+        "ids": [
+          14,
+          15
+        ],
+        "pass": true
+      }
+    ],
+    "pssResizeStress": {
+      "samples": [
+        {
+          "trial": 1,
+          "vn.zenithas.plato.widgetrelease": 103363,
+          "vn.zenithas.plato.widgetdev": 86098
+        },
+        {
+          "trial": 2,
+          "vn.zenithas.plato.widgetrelease": 111889,
+          "vn.zenithas.plato.widgetdev": 74280
+        },
+        {
+          "trial": 3,
+          "vn.zenithas.plato.widgetrelease": 117209,
+          "vn.zenithas.plato.widgetdev": 83762
+        },
+        {
+          "trial": 4,
+          "vn.zenithas.plato.widgetrelease": 138452,
+          "vn.zenithas.plato.widgetdev": 75223
+        },
+        {
+          "trial": 5,
+          "vn.zenithas.plato.widgetrelease": 134714,
+          "vn.zenithas.plato.widgetdev": 86327
+        },
+        {
+          "trial": 6,
+          "vn.zenithas.plato.widgetrelease": 149304,
+          "vn.zenithas.plato.widgetdev": 75543
+        }
+      ],
+      "eightInstances": true,
+      "maxObservedProviderPssKiB": 149304,
+      "maxObservedHostPssKiB": 86327,
+      "completed": true
+    },
+    "realEnospc": {
+      "fault": "ENOSPC in a 1 MiB private tmpfs; /data is never filled",
+      "boundedFilesystemFull": true,
+      "appEnospcObserved": true,
+      "workerRetryObserved": true,
+      "persistedSnapshotPreserved": true,
+      "recovered": true,
+      "completed": true,
+      "streak": 12,
+      "rootRestored": true,
+      "mountsRemoved": true
+    },
+    "api24": {
+      "completed": true,
+      "nativeContractCases": 1300,
+      "qaAnrs": 0,
+      "fontRestored": true
+    },
+    "api37": {
+      "completed": true,
+      "nativeContractCases": 1300,
+      "nativeUiCases": 336,
+      "nativeCacheCases": 25,
+      "goldenHashes": 40,
+      "qaAnrs": 0,
+      "fontRestored": true,
+      "rootRestored": true,
+      "mountsRemoved": true
+    }
+  },
+  "sheet": "reviewed-no-change; source already updated-and-synced",
+  "useCases": "UC14/15/27/31 reviewed-no-change",
+  "remainingCertificationLimits": [
+    "No separate two-account cloud QA environment supplied; local/integration scope isolation is tested",
+    "No claim for every OEM/launcher/foldable or hardware TalkBack voice",
+    "Android17 emulator framework ANRs are outside the Plato widget implementation"
+  ],
+  "finalChecks": {
+    "localMarkdownLinksValid": true,
+    "prototypeReferencesRemoved": true,
+    "strictUseCasesErrors": 0,
+    "strictUseCasesWarnings": 0,
+    "docxCurrent": true,
+    "exporterAfterCleanupPassed": true,
+    "docsToolsAfterCleanupPassed": 10,
+    "diffWhitespaceCheckPassed": true,
+    "releaseFixtureAotMarkerAbsent": true
+  }
+}

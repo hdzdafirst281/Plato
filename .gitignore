@@ -64,6 +64,7 @@ app.*.map.json
 app.*.symbols
 
 # Other local build / migration artefacts
+work/widget-qa/
 .build/
 .buildlog/
 .history/

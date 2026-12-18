@@ -110,10 +110,13 @@ Future<void> handleStartWorkoutConflict({
     if (shouldStart == true) {
       activeSessionCubit.cancelWorkout();
       if (!context.mounted) return;
-      WorkoutPermissionHelper.checkAndStartWorkout(context, onConfirmStart);
+      await WorkoutPermissionHelper.checkAndStartWorkout(
+        context,
+        onConfirmStart,
+      );
     }
   } else {
-    WorkoutPermissionHelper.checkAndStartWorkout(context, onConfirmStart);
+    await WorkoutPermissionHelper.checkAndStartWorkout(context, onConfirmStart);
   }
 }
 
@@ -1251,73 +1254,90 @@ class _SegmentedRecoveryBarState extends State<SegmentedRecoveryBar> {
           '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
     }
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Bọc FittedBox, giới hạn 1 dòng để tự động thu nhỏ text thay vì rớt dòng
-          SizedBox(
-            width: widget.labelWidth,
+    final label = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        t.translateDynamic(data.label),
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        maxLines: 1,
+      ),
+    );
+    final percentage = SizedBox(
+      width: 44,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          '$percent%',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: progressColor,
+          ),
+          maxLines: 1,
+        ),
+      ),
+    );
+    final progress = Stack(
+      alignment: Alignment.center,
+      children: [
+        GymAnimatedProgressBar(
+          progress: percent / 100.0,
+          color: progressColor,
+          trackColor: colorScheme.outlineVariant.withValues(alpha: 0.3),
+          height: 14,
+          motionValue: widget.motionValue,
+        ),
+        if (timeString.isNotEmpty)
+          Positioned.fill(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
               child: Text(
-                t.translateDynamic(widget.recoveryUIDataItem.label),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                ),
-                maxLines: 1,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          Expanded(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                GymAnimatedProgressBar(
-                  progress: percent / 100.0,
-                  color: progressColor,
-                  trackColor: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                  height: 14.0,
-                  motionValue: widget.motionValue,
-                ),
-                if (timeString.isNotEmpty)
-                  Text(
-                    timeString,
-                    style: TextStyle(
-                      color: colorScheme.onSurface.withValues(alpha: 0.85),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 11,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Bọc FittedBox cho % chống text scaling gây overflow
-          SizedBox(
-            width: 44,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Text(
-                '$percent%',
+                timeString,
                 style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  color: progressColor,
+                  color: colorScheme.onSurface.withValues(alpha: 0.85),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 11,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
                 maxLines: 1,
               ),
             ),
           ),
-        ],
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // The dashboard can allocate a narrow card even in a wide window.
+          if (constraints.maxWidth < widget.labelWidth + 64 + 80) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: label),
+                    const SizedBox(width: 10),
+                    percentage,
+                  ],
+                ),
+                const SizedBox(height: 6),
+                progress,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              SizedBox(width: widget.labelWidth, child: label),
+              const SizedBox(width: 10),
+              Expanded(child: progress),
+              const SizedBox(width: 10),
+              percentage,
+            ],
+          );
+        },
       ),
     );
   }

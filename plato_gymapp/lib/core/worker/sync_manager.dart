@@ -1,4 +1,6 @@
 import 'package:floor/floor.dart';
+import '../../features/home_widgets/application/home_widget_background_worker.dart';
+import '../../features/home_widgets/application/home_widget_coordinator.dart';
 import 'package:flutter/foundation.dart';
 import '../../features/notifications/application/notification_background_worker.dart';
 import '../../features/notifications/application/notification_coordinator.dart';
@@ -418,6 +420,11 @@ Future<bool> _executeCoreSyncLogic({
       debugPrint("✅ Lưu mốc thời gian Delta Sync thành công.");
     }
 
+    if (isBackground) {
+      await HomeWidgetBackgroundWorker.run();
+    } else {
+      HomeWidgetCoordinator.instance?.requestRefresh();
+    }
     return isSyncSuccessful;
   } catch (e) {
     debugPrint("🚨 Lỗi nghiêm trọng tại SyncManager: $e");
@@ -428,6 +435,9 @@ Future<bool> _executeCoreSyncLogic({
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
+    if (task == HomeWidgetBackgroundWorker.taskName) {
+      return HomeWidgetBackgroundWorker.run();
+    }
     if (task == NotificationBackgroundWorker.taskName) {
       return NotificationBackgroundWorker.run();
     }
@@ -496,6 +506,7 @@ class SyncManager {
   static Future<void> clearAllLocalUserData() async {
     debugPrint("🧹 [WIPE] Bắt đầu dọn dẹp dữ liệu cá nhân cục bộ...");
     final prefs = await SharedPreferences.getInstance();
+    await HomeWidgetCoordinator.instance?.beginAccountTransition(wipe: true);
     await NotificationCoordinator.instance?.reset();
     await prefs.remove('USER_PROFILE');
     await prefs.remove('BODY_MEASUREMENTS');
@@ -523,8 +534,10 @@ class SyncManager {
       await database.exerciseDao.clearAllUserNotes(); // Reset note bài hệ thống
       
       await NotificationCoordinator.instance?.resumeAfterReset();
+      await HomeWidgetCoordinator.instance?.completeLocalWipe();
       debugPrint("✅ [WIPE] Hoàn tất xóa dữ liệu cá nhân. Master Data an toàn.");
     } catch (e) {
+      await HomeWidgetCoordinator.instance?.markResetFailed();
       debugPrint("🚨 [WIPE ERROR] Lỗi khi dọn dẹp SQLite: $e");
     }
   }

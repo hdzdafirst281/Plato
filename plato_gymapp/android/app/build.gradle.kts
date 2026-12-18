@@ -8,6 +8,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val widgetE2E = providers.environmentVariable("PLATO_WIDGET_E2E").orNull == "true"
+
 // FIX 1: Chuyển cú pháp Groovy sang Kotlin để đọc key.properties
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
@@ -55,8 +57,13 @@ android {
 
     // FIX 5: Viết lại BuildTypes theo chuẩn Kotlin DSL
     buildTypes {
+        getByName("debug") {
+            manifestPlaceholders["widgetQaBackupEnabled"] = widgetE2E
+            if (widgetE2E) applicationIdSuffix = ".widgetdev"
+        }
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            if (widgetE2E) applicationIdSuffix = ".widgetrelease"
+            signingConfig = signingConfigs.getByName(if (widgetE2E) "debug" else "release")
             // Kích hoạt R8/ProGuard ở native level bằng toán tử gán (=)
             isMinifyEnabled = true
             isShrinkResources = true
@@ -66,6 +73,7 @@ android {
             )
         }
     }
+
 }
 
 flutter {
@@ -73,5 +81,10 @@ flutter {
 }
 
 dependencies {
+    // Same artifact/version already used by workmanager_android 0.9.0+2; expose its native API to receivers.
+    implementation("androidx.work:work-runtime:2.10.2")
+    implementation("androidx.concurrent:concurrent-futures:1.1.0")
+    // Media3 already resolves this version at runtime; expose ListenableFuture to the widget worker.
+    implementation("com.google.guava:guava:33.3.1-android")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

@@ -1,0 +1,774 @@
+{
+  "integration_data_navigation": {
+    "originalArtifact": "responsive-final-integration-result.json",
+    "result": {
+      "overallPassed": true,
+      "widgetAssertions": {
+        "package": "vn.zenithas.plato.widgetdev",
+        "draftRestoredBeforeLaunch": true,
+        "bodyDoesNotCreateSession": true,
+        "autoFinishNoticePreservesWorkoutRoute": true,
+        "keepPreservesDraft": true,
+        "replacementOnlyAfterConfirmation": true,
+        "permissionLaterAndDoubleTapSafe": true,
+        "foregroundSaveToNativeMs": 595,
+        "savedRankUsed": true,
+        "historyDeletionUpdatesBothStates": true,
+        "localeUpdates": true,
+        "oldScopeCannotOverwriteNewCache": true,
+        "historyBenchmarks": [
+          {
+            "sessions": 0,
+            "publishAfterCommitMs": 134,
+            "processRssBytes": 706056192
+          },
+          {
+            "sessions": 100,
+            "publishAfterCommitMs": 656,
+            "processRssBytes": 727126016
+          },
+          {
+            "sessions": 10000,
+            "publishAfterCommitMs": 4629,
+            "processRssBytes": 772567040
+          }
+        ],
+        "batchImportUpdates": true
+      },
+      "renderFlexOverflows": 0
+    }
+  },
+  "cold_start": {
+    "originalArtifact": "responsive-final-startup-matrix.json",
+    "result": {
+      "releaseSha256": "0e8501a113b4999a30007eec7cd4a80812731e2da70f14ad9404fc02155231f6",
+      "cases": [
+        {
+          "firstFreshMs": {
+            "plato_widget_snapshot_v1": 3118,
+            "plato_widget_candidate_v1": 3118
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3156\r\nWaitTime: 3178\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "rapid",
+          "waitsForOldProcessExit": false,
+          "taskTeardownSettleMs": 0,
+          "label": "responsive-final-rapid-cold-1",
+          "returnCode": 0
+        },
+        {
+          "firstFreshMs": {
+            "plato_widget_snapshot_v1": 3645,
+            "plato_widget_candidate_v1": 3645
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3585\r\nWaitTime: 3597\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "rapid",
+          "waitsForOldProcessExit": false,
+          "taskTeardownSettleMs": 0,
+          "label": "responsive-final-rapid-cold-2",
+          "returnCode": 0
+        },
+        {
+          "firstFreshMs": {
+            "plato_widget_snapshot_v1": 4789,
+            "plato_widget_candidate_v1": 4789
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 4685\r\nWaitTime: 4699\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "rapid",
+          "waitsForOldProcessExit": false,
+          "taskTeardownSettleMs": 0,
+          "label": "responsive-final-rapid-cold-3",
+          "returnCode": 0
+        },
+        {
+          "firstFreshMs": {
+            "plato_widget_snapshot_v1": 3521,
+            "plato_widget_candidate_v1": 3521
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3421\r\nWaitTime: 3438\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "rapid",
+          "waitsForOldProcessExit": false,
+          "taskTeardownSettleMs": 0,
+          "label": "responsive-final-rapid-cold-4",
+          "returnCode": 0
+        },
+        {
+          "firstFreshMs": {
+            "plato_widget_candidate_v1": 3190,
+            "plato_widget_snapshot_v1": 3382
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3224\r\nWaitTime: 3240\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "settled",
+          "waitsForOldProcessExit": true,
+          "taskTeardownSettleMs": 1000,
+          "label": "responsive-final-settled-cold-1",
+          "returnCode": 0
+        },
+        {
+          "firstFreshMs": {
+            "plato_widget_snapshot_v1": 2991,
+            "plato_widget_candidate_v1": 2991
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3092\r\nWaitTime: 3114\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "settled",
+          "waitsForOldProcessExit": true,
+          "taskTeardownSettleMs": 1000,
+          "label": "responsive-final-settled-cold-2",
+          "returnCode": 0
+        },
+        {
+          "firstFreshMs": {
+            "plato_widget_snapshot_v1": 3169,
+            "plato_widget_candidate_v1": 3169
+          },
+          "androidLaunch": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3172\r\nWaitTime: 3176\r\nComplete\r\n",
+          "memoryPolling": false,
+          "rows": 10000,
+          "completed": true,
+          "mode": "settled",
+          "waitsForOldProcessExit": true,
+          "taskTeardownSettleMs": 1000,
+          "label": "responsive-final-settled-cold-3",
+          "returnCode": 0
+        }
+      ],
+      "completed": true,
+      "allPassed": true,
+      "rapidImmediatelyAfterReinstall": true,
+      "onlyDeclaredFixtures": true
+    }
+  },
+  "os_restore": {
+    "originalArtifact": "responsive-restore-results.json",
+    "result": {
+      "oldIds": [
+        20,
+        21
+      ],
+      "transport": "com.android.localtransport/.LocalTransport",
+      "backupScope": "QA host shared preferences only; no provider database/profile/token",
+      "backupCommand": "Running non-incremental backup for 2 requested packages.\r\nPackage @pm@ with result: Success\r\nPackage vn.zenithas.plato.widgetdev with result: Success\r\nBackup finished with result: Success\r\n",
+      "verifiedLocalDatasetPackages": [
+        "@pm@",
+        "vn.zenithas.plato.widgetdev"
+      ],
+      "restoreCommand": "Scheduling restore: Local disk image\r\nrestoreStarting: 140 packages\r\nonUpdate: 1 = vn.zenithas.plato.widgetdev\r\nrestoreFinished: 0\r\ndone\r\n",
+      "metadata": {
+        "restoredNewIds": [
+          22,
+          23
+        ],
+        "ids": [
+          22,
+          23
+        ],
+        "restoredOldIds": [
+          20,
+          21
+        ]
+      },
+      "newIds": [
+        22,
+        23
+      ],
+      "providerRestoreCompletedIds": [
+        22,
+        23
+      ],
+      "completed": true,
+      "dataPreserved": true,
+      "renderedRemappedIds": true,
+      "backupManagerRestoredDisabled": true
+    }
+  },
+  "restored_actions": {
+    "originalArtifact": "responsive-restored-actions.json",
+    "result": {
+      "widgetIds": [
+        22,
+        23
+      ],
+      "targets": {
+        "square": "Workout",
+        "compact": "Workout",
+        "quick": "empty LogWorkout"
+      },
+      "coldProviderLaunches": true,
+      "processReclaim": "verified QA PID SIGKILL",
+      "dataPreserved": true,
+      "completed": true
+    }
+  },
+  "pin_unlock": {
+    "originalArtifact": "followup-locked-boot-results.json",
+    "result": {
+      "avd": "Plato_Widget_Tablet_P0",
+      "credentialLockedBeforePin": true,
+      "noWidgetReadBeforeUnlock": true,
+      "noWorkerStartedBeforeUnlock": true,
+      "userUnlockedAfterPin": true,
+      "headlessRefreshAfterUnlock": true,
+      "unlockMethod": "PIN entered through keyguard UI; no credential clear until cleanup",
+      "pass": true,
+      "qaPinRemoved": true
+    }
+  },
+  "periodic_natural": {
+    "originalArtifact": "followup-periodic-natural.json",
+    "result": {
+      "before": {
+        "id": "fc7b3026-7072-4b71-8fbd-18b2308f0883",
+        "worker_class_name": "vn.zenithas.plato.widgets.WidgetRefreshWorker",
+        "interval_duration": 3600000,
+        "period_count": 5,
+        "state": 0,
+        "last_enqueue_time": 1796993299504
+      },
+      "after": {
+        "id": "fc7b3026-7072-4b71-8fbd-18b2308f0883",
+        "interval_duration": 3600000,
+        "period_count": 6,
+        "state": 0,
+        "last_enqueue_time": 1796996990792
+      },
+      "enqueueIntervalMs": 3691288,
+      "forcedJob": false,
+      "clockChanged": false,
+      "completed": true,
+      "activityResumed": false
+    }
+  },
+  "storage_denial": {
+    "originalArtifact": "system-storage-results.json",
+    "result": {
+      "sharedPrefsOriginalMode": "771",
+      "rows": 10000,
+      "fault": "directory write denied (EACCES), plus OS force-low; not a filled disk",
+      "osLowStorageSignal": true,
+      "broadcast": "Broadcasting: Intent { act=android.intent.action.TIMEZONE_CHANGED flg=0x400000 cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.widgets.WidgetRefreshReceiver }\r\nBroadcast completed: result=0\r\n",
+      "writeDeniedKeepsPersistedSnapshot": true,
+      "workerRetryObserved": true,
+      "modeRestored": true,
+      "osForceStateReset": true,
+      "recovered": true,
+      "dataPreserved": true,
+      "completed": true
+    }
+  },
+  "memory_trim": {
+    "originalArtifact": "system-cold-memory-results.json",
+    "result": {
+      "rows": 10000,
+      "trials": [
+        {
+          "trial": 1,
+          "cacheFreshMs": 7959,
+          "androidTotalTimeMs": 3721,
+          "processSamples": [
+            {
+              "atMs": 583,
+              "VmHWM": 127624,
+              "VmRSS": 127624,
+              "Threads": 15,
+              "pid": 2756
+            },
+            {
+              "atMs": 998,
+              "VmHWM": 161184,
+              "VmRSS": 161184,
+              "Threads": 22,
+              "pid": 2756
+            },
+            {
+              "atMs": 1379,
+              "VmHWM": 222524,
+              "VmRSS": 222524,
+              "Threads": 32,
+              "pid": 2756
+            },
+            {
+              "atMs": 1752,
+              "VmHWM": 223660,
+              "VmRSS": 223660,
+              "Threads": 32,
+              "pid": 2756
+            },
+            {
+              "atMs": 2163,
+              "VmHWM": 223968,
+              "VmRSS": 223968,
+              "Threads": 32,
+              "pid": 2756
+            },
+            {
+              "atMs": 2603,
+              "VmHWM": 241760,
+              "VmRSS": 241760,
+              "Threads": 37,
+              "pid": 2756
+            },
+            {
+              "atMs": 3033,
+              "VmHWM": 285360,
+              "VmRSS": 285360,
+              "Threads": 37,
+              "pid": 2756
+            },
+            {
+              "atMs": 3472,
+              "VmHWM": 324792,
+              "VmRSS": 298308,
+              "Threads": 39,
+              "pid": 2756
+            },
+            {
+              "atMs": 3879,
+              "VmHWM": 324792,
+              "VmRSS": 313784,
+              "Threads": 43,
+              "pid": 2756
+            },
+            {
+              "atMs": 4294,
+              "VmHWM": 324792,
+              "VmRSS": 311876,
+              "Threads": 43,
+              "pid": 2756
+            },
+            {
+              "atMs": 4703,
+              "VmHWM": 354956,
+              "VmRSS": 354956,
+              "Threads": 43,
+              "pid": 2756
+            },
+            {
+              "atMs": 5166,
+              "VmHWM": 373396,
+              "VmRSS": 294868,
+              "Threads": 45,
+              "pid": 2756
+            },
+            {
+              "atMs": 5560,
+              "VmHWM": 373396,
+              "VmRSS": 306424,
+              "Threads": 45,
+              "pid": 2756
+            },
+            {
+              "atMs": 5981,
+              "VmHWM": 373396,
+              "VmRSS": 291104,
+              "Threads": 46,
+              "pid": 2756
+            },
+            {
+              "atMs": 6377,
+              "VmHWM": 373396,
+              "VmRSS": 307528,
+              "Threads": 46,
+              "pid": 2756
+            },
+            {
+              "atMs": 6807,
+              "VmHWM": 373396,
+              "VmRSS": 332728,
+              "Threads": 46,
+              "pid": 2756
+            },
+            {
+              "atMs": 7179,
+              "VmHWM": 373396,
+              "VmRSS": 334352,
+              "Threads": 46,
+              "pid": 2756
+            },
+            {
+              "atMs": 7558,
+              "VmHWM": 373396,
+              "VmRSS": 326284,
+              "Threads": 46,
+              "pid": 2756
+            },
+            {
+              "atMs": 7917,
+              "VmHWM": 373396,
+              "VmRSS": 325472,
+              "Threads": 46,
+              "pid": 2756
+            },
+            {
+              "atMs": 10959,
+              "VmHWM": 373396,
+              "VmRSS": 323632,
+              "Threads": 42,
+              "pid": 2756
+            }
+          ],
+          "peakRssKiB": 373396,
+          "frameReport": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3721\r\nWaitTime: 3747\r\nComplete\r\n"
+        },
+        {
+          "trial": 2,
+          "cacheFreshMs": 8454,
+          "androidTotalTimeMs": 4688,
+          "processSamples": [
+            {
+              "atMs": 967,
+              "VmHWM": 124564,
+              "VmRSS": 124564,
+              "Threads": 16,
+              "pid": 2991
+            },
+            {
+              "atMs": 1422,
+              "VmHWM": 196876,
+              "VmRSS": 196876,
+              "Threads": 26,
+              "pid": 2991
+            },
+            {
+              "atMs": 1891,
+              "VmHWM": 221432,
+              "VmRSS": 221432,
+              "Threads": 32,
+              "pid": 2991
+            },
+            {
+              "atMs": 2413,
+              "VmHWM": 222112,
+              "VmRSS": 222112,
+              "Threads": 33,
+              "pid": 2991
+            },
+            {
+              "atMs": 2916,
+              "VmHWM": 222304,
+              "VmRSS": 222304,
+              "Threads": 33,
+              "pid": 2991
+            },
+            {
+              "atMs": 3417,
+              "VmHWM": 226552,
+              "VmRSS": 226552,
+              "Threads": 34,
+              "pid": 2991
+            },
+            {
+              "atMs": 3842,
+              "VmHWM": 270920,
+              "VmRSS": 270920,
+              "Threads": 38,
+              "pid": 2991
+            },
+            {
+              "atMs": 4245,
+              "VmHWM": 351372,
+              "VmRSS": 325036,
+              "Threads": 42,
+              "pid": 2991
+            },
+            {
+              "atMs": 4774,
+              "VmHWM": 351372,
+              "VmRSS": 278580,
+              "Threads": 45,
+              "pid": 2991
+            },
+            {
+              "atMs": 5425,
+              "VmHWM": 351372,
+              "VmRSS": 278544,
+              "Threads": 45,
+              "pid": 2991
+            },
+            {
+              "atMs": 5976,
+              "VmHWM": 351372,
+              "VmRSS": 286200,
+              "Threads": 45,
+              "pid": 2991
+            },
+            {
+              "atMs": 6545,
+              "VmHWM": 351372,
+              "VmRSS": 297460,
+              "Threads": 45,
+              "pid": 2991
+            },
+            {
+              "atMs": 7003,
+              "VmHWM": 351372,
+              "VmRSS": 296968,
+              "Threads": 45,
+              "pid": 2991
+            },
+            {
+              "atMs": 7429,
+              "VmHWM": 351372,
+              "VmRSS": 289584,
+              "Threads": 45,
+              "pid": 2991
+            },
+            {
+              "atMs": 7862,
+              "VmHWM": 351372,
+              "VmRSS": 307872,
+              "Threads": 46,
+              "pid": 2991
+            },
+            {
+              "atMs": 8348,
+              "VmHWM": 351372,
+              "VmRSS": 311804,
+              "Threads": 46,
+              "pid": 2991
+            },
+            {
+              "atMs": 11454,
+              "VmHWM": 366892,
+              "VmRSS": 318992,
+              "Threads": 44,
+              "pid": 2991
+            }
+          ],
+          "peakRssKiB": 366892,
+          "frameReport": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 4688\r\nWaitTime: 4723\r\nComplete\r\n"
+        },
+        {
+          "trial": 3,
+          "cacheFreshMs": 6216,
+          "androidTotalTimeMs": 3781,
+          "processSamples": [
+            {
+              "atMs": 964,
+              "VmHWM": 140308,
+              "VmRSS": 140308,
+              "Threads": 16,
+              "pid": 3203
+            },
+            {
+              "atMs": 1425,
+              "VmHWM": 216884,
+              "VmRSS": 216884,
+              "Threads": 31,
+              "pid": 3203
+            },
+            {
+              "atMs": 1831,
+              "VmHWM": 221968,
+              "VmRSS": 221968,
+              "Threads": 33,
+              "pid": 3203
+            },
+            {
+              "atMs": 2253,
+              "VmHWM": 222292,
+              "VmRSS": 222292,
+              "Threads": 33,
+              "pid": 3203
+            },
+            {
+              "atMs": 2699,
+              "VmHWM": 237468,
+              "VmRSS": 237468,
+              "Threads": 38,
+              "pid": 3203
+            },
+            {
+              "atMs": 3126,
+              "VmHWM": 277128,
+              "VmRSS": 277128,
+              "Threads": 38,
+              "pid": 3203
+            },
+            {
+              "atMs": 3543,
+              "VmHWM": 313484,
+              "VmRSS": 297148,
+              "Threads": 42,
+              "pid": 3203
+            },
+            {
+              "atMs": 4001,
+              "VmHWM": 313484,
+              "VmRSS": 311396,
+              "Threads": 45,
+              "pid": 3203
+            },
+            {
+              "atMs": 4474,
+              "VmHWM": 315496,
+              "VmRSS": 311412,
+              "Threads": 45,
+              "pid": 3203
+            },
+            {
+              "atMs": 4924,
+              "VmHWM": 339604,
+              "VmRSS": 339604,
+              "Threads": 46,
+              "pid": 3203
+            },
+            {
+              "atMs": 5352,
+              "VmHWM": 355752,
+              "VmRSS": 314664,
+              "Threads": 46,
+              "pid": 3203
+            },
+            {
+              "atMs": 5748,
+              "VmHWM": 355752,
+              "VmRSS": 281384,
+              "Threads": 46,
+              "pid": 3203
+            },
+            {
+              "atMs": 6151,
+              "VmHWM": 355752,
+              "VmRSS": 311188,
+              "Threads": 47,
+              "pid": 3203
+            },
+            {
+              "atMs": 9216,
+              "VmHWM": 355752,
+              "VmRSS": 290388,
+              "Threads": 45,
+              "pid": 3203
+            }
+          ],
+          "peakRssKiB": 355752,
+          "frameReport": "Starting: Intent { cmp=vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: vn.zenithas.plato.widgetrelease/vn.zenithas.plato.MainActivity\r\nTotalTime: 3781\r\nWaitTime: 3810\r\nComplete\r\n"
+        }
+      ],
+      "eightInstancesWithEightSizeOptions": true,
+      "trimLevel": "RUNNING_CRITICAL",
+      "beforeTrim": {
+        "provider": {
+          "VmHWM": 369708,
+          "VmRSS": 295472,
+          "Threads": 39,
+          "pid": 3203
+        },
+        "host": {
+          "VmHWM": 213732,
+          "VmRSS": 207736,
+          "Threads": 25,
+          "pid": 3393
+        }
+      },
+      "afterTrim": {
+        "provider": {
+          "VmHWM": 369708,
+          "VmRSS": 295480,
+          "Threads": 39,
+          "pid": 3203
+        },
+        "host": {
+          "VmHWM": 213732,
+          "VmRSS": 208348,
+          "Threads": 25,
+          "pid": 3393
+        }
+      },
+      "providerKillPreservesWidgets": true,
+      "widgetIdsAfterCleanup": [
+        4,
+        5
+      ],
+      "memoryMetric": "VmHWM: kernel RSS high-water mark per process; not peak PSS",
+      "samplesIncludeAdbPollingOverhead": true,
+      "completed": true
+    }
+  },
+  "native_ui_anr_18_dec": {
+    "source": "prior closeout investigation, before test-tool consolidation",
+    "result": {
+      "patchedApkSystemReboot": true,
+      "nativeChecks": true,
+      "cancellation": true,
+      "releaseOsHost": true,
+      "qaAnrs": 0,
+      "resumedVerification": true
+    },
+    "native": [
+      {
+        "fontScale": 1,
+        "layoutCases": 168,
+        "brightnessGroups": 14,
+        "cachedCaptionUpgrade": [
+          {
+            "locale": "vi",
+            "old": "tuáº§n liÃªn tiáº¿p",
+            "actual": "tuáº§n",
+            "pass": true
+          },
+          {
+            "locale": "en",
+            "old": "week streak",
+            "actual": "wk",
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "dispatch": {
+          "completed": true,
+          "turns": 210,
+          "maxBatchMs": 4487,
+          "receiverProbeTurn": 4,
+          "receiverDispatchedDuringChecks": true
+        },
+        "unchangedPngs": 20
+      },
+      {
+        "fontScale": 2,
+        "layoutCases": 168,
+        "brightnessGroups": 14,
+        "cachedCaptionUpgrade": [
+          {
+            "locale": "vi",
+            "old": "tuáº§n liÃªn tiáº¿p",
+            "actual": "tuáº§n",
+            "pass": true
+          },
+          {
+            "locale": "en",
+            "old": "week streak",
+            "actual": "wk",
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "dispatch": {
+          "completed": true,
+          "turns": 210,
+          "maxBatchMs": 3137,
+          "receiverProbeTurn": 3,
+          "receiverDispatchedDuringChecks": true
+        },
+        "unchangedPngs": 20
+      }
+    ]
+  }
+}

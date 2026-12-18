@@ -1,0 +1,7 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="130dp" android:minHeight="50dp"
+    android:minResizeWidth="130dp" android:minResizeHeight="50dp"
+    android:maxResizeWidth="360dp" android:maxResizeHeight="160dp"
+    android:targetCellWidth="2" android:targetCellHeight="1"
+    android:initialLayout="@layout/plato_streak_widget" android:previewImage="@drawable/plato_widget_preview_compact" android:description="@string/home_widget_description_compact"
+    android:updatePeriodMillis="0" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" />

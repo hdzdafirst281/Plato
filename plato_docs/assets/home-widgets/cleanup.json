@@ -1,0 +1,51 @@
+{
+  "freeBytesBefore": 582435651584,
+  "completed": true,
+  "observedFreedBytes": 60428079104,
+  "obsoleteEntries": [
+    "plato_gymapp/test/manual/widget_p0_main.dart",
+    "plato_gymapp/test/manual/widget_p1_main.dart"
+  ],
+  "oldReports": [
+    "home-screen-widgets-development-plan.md",
+    "home-screen-widgets-halo-tuning-report.md",
+    "home-screen-widgets-p0-report.md",
+    "home-screen-widgets-p0-responsive-report.md",
+    "home-screen-widgets-p0-responsive-v3-report.md",
+    "home-screen-widgets-p1-report.md",
+    "home-screen-widgets-p2-p5-report.md",
+    "home-screen-widgets-p5-final-report.md",
+    "home-screen-widgets-p5-followup-report.md",
+    "home-screen-widgets-p5-system-tests-report.md",
+    "home-screen-widgets-p5-workout-responsive-report.md",
+    "home-screen-widgets-ui-refinement-report.md",
+    "receiver-anr-investigation-report.md"
+  ],
+  "avdsStopped": true,
+  "freeBytesAfter": 642863730688,
+  "directories": [
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-native-p0",
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-native-p1",
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-native-p2",
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-native-p5",
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-ui-2026-12-17",
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-halo-2026-12-18",
+    "D:\\Projects\\Zenithas\\Plato\\work\\receiver-anr-2026-12-18",
+    "D:\\Projects\\Zenithas\\Plato\\work\\widget-qa"
+  ],
+  "preserved": [
+    "production code/UI",
+    "unit and integration regression",
+    "tools/home_widgets",
+    "2 final docs",
+    "4 native screenshots and compact verification/golden hashes"
+  ],
+  "temporaryCloseoutRemoved": true,
+  "generatedQaOutputRemoved": true,
+  "qaOutputApksRemoved": [
+    "D:\\Projects\\Zenithas\\Plato\\plato_gymapp\\build\\app\\outputs\\apk\\debug\\app-debug.apk",
+    "D:\\Projects\\Zenithas\\Plato\\plato_gymapp\\build\\app\\outputs\\apk\\release\\app-release.apk",
+    "D:\\Projects\\Zenithas\\Plato\\plato_gymapp\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+    "D:\\Projects\\Zenithas\\Plato\\plato_gymapp\\build\\app\\outputs\\flutter-apk\\app-release.apk"
+  ]
+}

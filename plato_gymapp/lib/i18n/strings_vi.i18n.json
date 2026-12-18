@@ -1518,5 +1518,21 @@
     "suppressed_daily_limit": "Đã đạt giới hạn lời nhắc trong ngày.",
     "suppressed_deadline_expired": "Khung thời gian hữu ích của lời nhắc đã qua.",
     "suppressed_queue_limit": "Hàng đợi lời nhắc trên thiết bị đã đầy."
+  },
+  "home_widgets": {
+    "title_square": "Chuỗi Plato 2×2",
+    "title_compact": "Chuỗi Plato 2×1",
+    "description_square": "Chuỗi tập theo tuần và hạng hiện tại, kèm lối tắt tập nhanh.",
+    "description_compact": "Xem nhanh chuỗi tập theo tuần của bạn.",
+    "lbl_streak_unit": "tuần",
+    "btn_quick_workout": "Tập nhanh",
+    "state_setup_required": "Hoàn tất thiết lập Plato",
+    "state_no_history": "Chưa có buổi tập hợp lệ",
+    "state_pending": "Chưa tập tuần này",
+    "state_active": "Đã tập tuần này",
+    "state_unavailable": "Mở Plato để cập nhật",
+    "semantics_streak": "Chuỗi {weeks} tuần liên tiếp. {status}. Hạng: {rank}.",
+    "semantics_open_workout": "Mở màn hình Tập luyện",
+    "semantics_start_empty_workout": "Bắt đầu buổi tập trống"
   }
 }

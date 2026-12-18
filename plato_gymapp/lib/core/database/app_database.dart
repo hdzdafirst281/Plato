@@ -35,6 +35,25 @@ part 'app_database.g.dart';
   ]
 )
 abstract class AppDatabase extends FloorDatabase {
+  /// Widget snapshots read existing local data without creating or migrating it.
+  static Future<AppDatabase> openWidgetReadOnlyConnection() async {
+    final path = await sqfliteDatabaseFactory.getDatabasePath(
+      'plato_app_database.db',
+    );
+    if (!await sqflite.databaseExists(path))
+      throw StateError('App database not initialized');
+    final connection = await sqflite.openDatabase(
+      path,
+      readOnly: true,
+      singleInstance: false,
+    );
+    if (await connection.getVersion() != 8) {
+      await connection.close();
+      throw StateError('App database requires foreground migration');
+    }
+    return _$AppDatabase()..database = connection;
+  }
+
   /// A headless engine must not close the UI engine's shared sqflite handle.
   /// Schema upgrades belong to foreground initialization, before workers register.
   static Future<AppDatabase> openNotificationBackgroundConnection() async {
@@ -51,6 +70,9 @@ abstract class AppDatabase extends FloorDatabase {
     return result;
   }
   NotificationDao get notificationDao;
+  /// Observe committed history invalidations without loading every workout twice.
+  Stream<String> get workoutHistoryChanges =>
+      changeListener.stream.where((table) => table == 'workout_history_local');
   ExerciseDao get exerciseDao;
   FoodDao get foodDao;
   WorkoutProgramDao get workoutProgramDao;

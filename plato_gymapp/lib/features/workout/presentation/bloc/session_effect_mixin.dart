@@ -214,7 +214,7 @@ mixin SessionEffectMixin on Cubit<ActiveSessionState> {
     }
   }
 
-  void loadDraftFromDisk() async {
+  Future<void> loadDraftFromDisk() async {
     try {
       final draftString = prefs.getString(draftKey);
       if (draftString != null && draftString.isNotEmpty) {
@@ -257,7 +257,7 @@ mixin SessionEffectMixin on Cubit<ActiveSessionState> {
             DateTime.now().millisecondsSinceEpoch >= autoFinishDeadlineMillis!;
 
         if (isExpired10h || isExpired5m) {
-          (this as ActiveSessionCubit).finishWorkout(
+          await (this as ActiveSessionCubit).finishWorkout(
             isAutoFinish: true,
             targetSession: workout,
             targetDuration: timer,

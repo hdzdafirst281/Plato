@@ -16,7 +16,27 @@
         android:icon="@mipmap/ic_launcher" 
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:enableOnBackInvokedCallback="true">
+        android:enableOnBackInvokedCallback="true"
+        android:localeConfig="@xml/plato_widget_locales">
+        <receiver android:name=".widgets.SquareProvider" android:exported="false" android:label="@string/home_widget_title_square">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/plato_widget_square"/>
+        </receiver>
+        <receiver android:name=".widgets.CompactProvider" android:exported="false" android:label="@string/home_widget_title_compact">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/plato_widget_compact"/>
+        </receiver>
+        <receiver android:name=".widgets.WidgetRefreshReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.USER_UNLOCKED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+            </intent-filter>
+        </receiver>
 
         <meta-data
             android:name="com.tekartik.sqflite.wal_enabled"

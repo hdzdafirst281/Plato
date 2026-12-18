@@ -247,7 +247,8 @@ class _MainScaffoldState extends State<MainScaffold>
       ),
       actions: [
         FilledButton(
-          onPressed: () => Navigator.pop(context),
+          // The notice is on the root navigator, above the nested tab routes.
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
           child: Text(
             t.common.confirm,
             style: const TextStyle(fontWeight: FontWeight.bold),

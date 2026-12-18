@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'features/home_widgets/application/home_widget_coordinator.dart';
 import 'dart:math' as math;
 import 'features/notifications/application/notification_background_worker.dart';
 import 'package:flutter/material.dart';
@@ -81,11 +83,25 @@ void main() async {
       prefs,
       getIt<WorkoutRepository>(),
       getIt<AuthRepository>(),
-    ).initialize();
+    ).initialize(waitForInitialReconcile: false);
     try {
       await NotificationBackgroundWorker.register();
     } catch (error) {
       debugPrint('Notification background registration failed: $error');
+    }
+
+    try {
+      await HomeWidgetCoordinator(
+        prefs: prefs,
+        auth: getIt<AuthRepository>(),
+        workouts: getIt<WorkoutRepository>(),
+        historyChanges: db.workoutHistoryChanges,
+        accountChanges: Supabase.instance.client.auth.onAuthStateChange.map(
+          (event) => event.session?.user.id,
+        ),
+      ).initialize();
+    } catch (error) {
+      debugPrint('Widget initialization failed: ${error.runtimeType}');
     }
 
     runApp(TranslationProvider(child: const GymApp()));

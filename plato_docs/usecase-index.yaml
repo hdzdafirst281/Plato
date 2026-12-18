@@ -22,7 +22,9 @@ usecases:
       - "plato_gymapp/lib/features/auth/data/repositories/auth_repository_impl.dart"
       - "plato_gymapp/lib/features/nutrition/domain/nutrition_calculator.dart"
       - "plato_gymapp/lib/features/nutrition/domain/nutrition_safety_helper.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/widget_snapshot_reader.dart"
       - "plato_gymapp/lib/features/workout/presentation/bloc/workout_cubit.dart"
+      - "plato_gymapp/lib/features/home_widgets/presentation/home_widget_launch_host.dart"
     localization_keys:
       - onboarding.msg_err_name_empty
       - onboarding.msg_err_age_invalid
@@ -34,15 +36,19 @@ usecases:
       - onboarding.lbl_terms_link
       - onboarding.lbl_eula_link
       - onboarding.btn_start_journey
+      - home_widgets.state_setup_required
     related_usecases:
       - UC02
       - UC07
       - UC08
       - UC11
+      - UC14
+      - UC15
       - UC20
       - UC21
       - UC22
       - UC29
+      - UC31
   UC02:
     title: "Đăng nhập và khôi phục dữ liệu bằng Email OTP"
     source: "plato_docs/usecases/UC02.md"
@@ -61,6 +67,7 @@ usecases:
       - "plato_gymapp/lib/core/worker/sync_manager.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/workout_repository.dart"
       - "plato_gymapp/lib/core/bloc/tour/tour_cubit.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
     localization_keys:
       - auth.title_login_sync
       - auth.desc_login_sync_screen
@@ -77,11 +84,13 @@ usecases:
       - UC07
       - UC08
       - UC12
+      - UC14
       - UC17
       - UC25
       - UC27
       - UC28
       - UC30
+      - UC31
   UC03:
     title: "Liên kết hoặc thay đổi Email"
     source: "plato_docs/usecases/UC03.md"
@@ -99,6 +108,7 @@ usecases:
       - "plato_gymapp/lib/features/auth/data/repositories/auth_repository_impl.dart"
       - "plato_gymapp/lib/core/worker/sync_manager.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/workout_repository.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
     localization_keys:
       - auth.title_link_email
       - auth.btn_change_email
@@ -114,6 +124,7 @@ usecases:
       - UC07
       - UC08
       - UC12
+      - UC14
       - UC17
       - UC25
       - UC27
@@ -136,6 +147,7 @@ usecases:
       - "plato_gymapp/lib/features/auth/data/repositories/auth_repository_impl.dart"
       - "plato_gymapp/lib/core/worker/sync_manager.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/workout_repository.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
     localization_keys:
       - auth.title_switch_account
       - auth.desc_switch_account
@@ -176,6 +188,7 @@ usecases:
       - "plato_gymapp/lib/features/auth/data/repositories/auth_repository_impl.dart"
       - "plato_gymapp/lib/core/worker/sync_manager.dart"
       - "plato_gymapp/lib/features/notifications/application/notification_coordinator.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
     localization_keys:
       - common.cancel
       - common.logout
@@ -184,10 +197,22 @@ usecases:
       - profile.msg_logout_success
       - auth.msg_backing_up_and_logout
     related_usecases:
-      - UC06
+      - UC07
+      - UC08
+      - UC09
+      - UC10
+      - UC12
+      - UC13
+      - UC14
       - UC15
       - UC17
+      - UC20
+      - UC22
+      - UC23
+      - UC24
       - UC25
+      - UC28
+      - UC30
   UC06:
     title: "Xóa tài khoản hoặc hồ sơ cục bộ"
     source: "plato_docs/usecases/UC06.md"
@@ -203,6 +228,7 @@ usecases:
       - "plato_gymapp/lib/features/auth/data/repositories/auth_repository_impl.dart"
       - "plato_gymapp/lib/core/worker/sync_manager.dart"
       - "plato_gymapp/lib/features/notifications/application/notification_coordinator.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
     localization_keys:
       - common.cancel
       - settings.title_account_management
@@ -217,6 +243,7 @@ usecases:
     related_usecases:
       - UC01
       - UC05
+      - UC14
       - UC31
   UC07:
     title: "Quản lý hồ sơ cá nhân và cấu hình tập luyện"
@@ -455,11 +482,33 @@ usecases:
       - "plato_gymapp/lib/features/workout/presentation/bloc/workout_cubit.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/workout_repository.dart"
       - "plato_gymapp/lib/features/workout/domain/streak_calculator.dart"
+      - "plato_gymapp/lib/features/home_widgets/domain/*.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/*.dart"
+      - "plato_gymapp/lib/core/database/app_database.dart"
       - "plato_gymapp/lib/core/bloc/tour/tour_cubit.dart"
       - "plato_gymapp/lib/features/notifications/application/notification_coordinator.dart"
       - "plato_gymapp/lib/features/notifications/domain/reminder_planner.dart"
+      - "plato_gymapp/lib/features/home_widgets/data/*.dart"
+      - "plato_gymapp/lib/features/home_widgets/presentation/*.dart"
+      - "plato_gymapp/android/app/src/main/kotlin/vn/zenithas/plato/widgets/*.kt"
+      - "plato_gymapp/android/app/src/main/res/layout*/plato*.xml"
+      - "plato_gymapp/android/app/src/main/res/xml/plato_widget_*.xml"
+      - "plato_gymapp/scripts/export_home_widget_assets.py"
     localization_keys:
       - calendar.view_month
+      - home_widgets.title_square
+      - home_widgets.title_compact
+      - home_widgets.description_square
+      - home_widgets.description_compact
+      - home_widgets.lbl_streak_unit
+      - home_widgets.btn_quick_workout
+      - home_widgets.state_no_history
+      - home_widgets.state_pending
+      - home_widgets.state_active
+      - home_widgets.state_unavailable
+      - home_widgets.semantics_streak
+      - home_widgets.semantics_open_workout
+      - home_widgets.semantics_start_empty_workout
       - calendar.view_year
       - calendar.view_multi_year
       - calendar.title_select_routine
@@ -469,9 +518,13 @@ usecases:
       - calendar.title_schedule_success
       - calendar.title_delete
     related_usecases:
+      - UC01
       - UC12
+      - UC15
       - UC17
       - UC18
+      - UC27
+      - UC28
       - UC30
       - UC31
   UC15:
@@ -511,6 +564,10 @@ usecases:
       - "plato_gymapp/lib/features/gamification/data/repositories/gamification_repository.dart"
       - "plato_gymapp/lib/core/worker/background_workout_service.dart"
       - "plato_gymapp/lib/core/utils/workout_permission_helper.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_launch_handler.dart"
+      - "plato_gymapp/lib/features/home_widgets/presentation/home_widget_launch_host.dart"
+      - "plato_gymapp/android/app/src/main/kotlin/vn/zenithas/plato/MainActivity.kt"
+      - "plato_gymapp/android/app/src/main/kotlin/vn/zenithas/plato/widgets/WidgetLaunch.kt"
     localization_keys:
       - common.set
       - workout.title_main
@@ -535,7 +592,9 @@ usecases:
       - gamification.fmt_user_level
       - gamification.fmt_xp_progress
     related_usecases:
+      - UC01
       - UC12
+      - UC14
       - UC16
       - UC17
       - UC25
@@ -963,11 +1022,24 @@ usecases:
       - "plato_gymapp/lib/features/profile/presentation/screens/profile_screen.dart"
       - "plato_gymapp/lib/features/gamification/presentation/bloc/rank_cubit.dart"
       - "plato_gymapp/lib/features/gamification/domain/rank_calculator.dart"
+      - "plato_gymapp/lib/features/home_widgets/domain/widget_snapshot_builder.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/widget_snapshot_reader.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/widget_snapshot_presentation.dart"
       - "plato_gymapp/lib/features/gamification/data/repositories/gamification_repository.dart"
       - "plato_gymapp/lib/features/workout/data/repositories/workout_repository.dart"
       - "plato_gymapp/lib/features/notifications/application/notification_coordinator.dart"
+      - "plato_gymapp/lib/features/home_widgets/data/home_widget_gateway.dart"
     localization_keys:
       - rank.title_main
+      - rank.name_bronze_1
+      - rank.name_bronze_2
+      - rank.name_silver_1
+      - rank.name_silver_2
+      - rank.name_gold_1
+      - rank.name_gold_2
+      - rank.name_gold_3
+      - rank.name_diamond_1
+      - home_widgets.semantics_streak
       - rank.tab_journey
       - rank.tab_history
       - rank.title_info_dialog
@@ -983,10 +1055,12 @@ usecases:
       - workout_rewards.zone_promote
     related_usecases:
       - UC07
+      - UC14
       - UC15
       - UC17
       - UC25
       - UC26
+      - UC28
       - UC31
   UC28:
     title: "Tùy chỉnh giao diện, ngôn ngữ và đơn vị"
@@ -1002,14 +1076,18 @@ usecases:
       - "plato_gymapp/lib/core/designsystem/components/language_selection_dialog.dart"
       - "plato_gymapp/lib/core/designsystem/theme/theme_cubit.dart"
       - "plato_gymapp/lib/i18n/translation_helper.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/widget_snapshot_presentation.dart"
       - "plato_gymapp/lib/i18n/strings_vi.i18n.json"
       - "plato_gymapp/lib/i18n/strings_en.i18n.json"
       - "plato_gymapp/lib/core/utils/measurement_units.dart"
       - "plato_gymapp/lib/features/profile/presentation/bloc/profile_cubit.dart"
       - "plato_gymapp/lib/features/auth/data/models/user_models.dart"
       - "plato_gymapp/lib/core/worker/sync_manager.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
     localization_keys:
       - settings.title_theme_section
+      - home_widgets.lbl_streak_unit
+      - home_widgets.btn_quick_workout
       - settings.btn_theme_system
       - settings.btn_theme_light
       - settings.btn_theme_dark
@@ -1027,6 +1105,7 @@ usecases:
       - UC02
       - UC07
       - UC08
+      - UC14
       - UC15
       - UC20
       - UC23
@@ -1128,6 +1207,11 @@ usecases:
       - "plato_gymapp/lib/features/workout/presentation/bloc/active_session_cubit.dart"
       - "plato_gymapp/lib/features/workout/presentation/bloc/session_effect_mixin.dart"
       - "plato_gymapp/lib/main.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_coordinator.dart"
+      - "plato_gymapp/lib/features/home_widgets/application/home_widget_background_worker.dart"
+      - "plato_gymapp/lib/features/home_widgets/data/home_widget_gateway.dart"
+      - "plato_gymapp/android/app/src/main/kotlin/vn/zenithas/plato/widgets/WidgetRuntime.kt"
+      - "plato_gymapp/android/app/src/main/kotlin/vn/zenithas/plato/widgets/WidgetRefreshWorker.kt"
     localization_keys:
       - common.cancel
       - common.open_settings
@@ -1142,6 +1226,11 @@ usecases:
       - workout.pre_permission_btn_later
       - workout.err_permission_partial
     related_usecases:
+      - UC01
+      - UC02
+      - UC03
+      - UC04
+      - UC05
       - UC06
       - UC14
       - UC15
@@ -1149,3 +1238,4 @@ usecases:
       - UC23
       - UC25
       - UC27
+      - UC28
